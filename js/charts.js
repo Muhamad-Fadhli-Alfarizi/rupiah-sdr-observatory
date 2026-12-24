@@ -74,10 +74,10 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
     })
   );
 
-  // Draw up to 4 concentric arcs cleanly spaced
+  // Draw up to 4 concentric arcs cleanly spaced with generous center room
   const ringItems = items.slice(0, 4);
-  const startR = 49;
-  const stepR = 7.5;
+  const startR = 52;
+  const stepR = 6.2;
   ringItems.forEach((it, idx) => {
     const r = startR - idx * stepR;
     const circ = 2 * Math.PI * r;
@@ -92,7 +92,7 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
         r,
         fill: 'none',
         stroke: 'rgba(255, 255, 255, 0.07)',
-        'stroke-width': 4.8,
+        'stroke-width': 4.2,
         'stroke-linecap': 'round',
         'stroke-dasharray': `${trackLen} ${circ}`,
         transform: `rotate(130 ${cx} ${cy})`
@@ -106,7 +106,7 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
       r,
       fill: 'none',
       stroke: it.color,
-      'stroke-width': 4.8,
+      'stroke-width': 4.2,
       'stroke-linecap': 'round',
       'stroke-dasharray': `${valLen} ${circ}`,
       transform: `rotate(130 ${cx} ${cy})`,
@@ -121,7 +121,7 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
       y: cy - 2,
       'text-anchor': 'middle',
       fill: '#F4FBFF',
-      'font-size': 16,
+      'font-size': 14.5,
       'font-weight': 800,
       'font-family': 'Inter, sans-serif'
     }, centerBig)
@@ -129,12 +129,12 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
   svg.appendChild(
     el('text', {
       x: cx,
-      y: cy + 12,
+      y: cy + 9.5,
       'text-anchor': 'middle',
       fill: '#93B0C2',
-      'font-size': 7.5,
+      'font-size': 6.3,
       'font-weight': 700,
-      'letter-spacing': '0.08em'
+      'letter-spacing': '0.07em'
     }, centerSmall)
   );
 

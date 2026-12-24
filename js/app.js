@@ -150,7 +150,9 @@ function updatePopover() {
     $('#pop-desc').textContent =
       z > state.L
         ? `${reg.headline}. Widening to L = 3 shifts UCL to +3.0σ (99.7%), masking this breach.`
-        : reg.summary.slice(0, 130) + '...';
+        : state.L >= 3 && z > 2.0
+          ? `Masked by L = ${state.L.toFixed(1)} (UCL +${state.L.toFixed(1)}σ). At the paper's L = 2.0, IDR breaches UCL.`
+          : `${reg.headline}. Within statistical control limits for ${state.year}.`;
     $('#pop-primary-cta').textContent = state.L >= 3 ? 'Restore Paper L = 2.0' : 'Simulate L = 3 (99.7%)';
   } else {
     const compare =
