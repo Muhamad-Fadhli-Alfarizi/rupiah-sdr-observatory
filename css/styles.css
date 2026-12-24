@@ -184,14 +184,14 @@ button {
 }
 
 .header-inner {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
   min-height: var(--header-h);
   padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand {
@@ -214,12 +214,13 @@ button {
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
   flex: 1;
   min-width: 0;
-  justify-content: center;
+  justify-content: flex-start;
+  padding: 0 4px;
 }
 .header-nav::-webkit-scrollbar {
   display: none;
@@ -228,10 +229,10 @@ button {
 .header-nav a {
   text-decoration: none;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.79rem;
   font-weight: 600;
   white-space: nowrap;
-  padding: 0 9px;
+  padding: 0 8px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -885,6 +886,9 @@ tbody tr.is-asean {
 
 /* Responsive Breakpoints */
 @media (max-width: 900px) {
+  .header-nav {
+    display: none;
+  }
   .kpi-grid,
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -898,9 +902,6 @@ tbody tr.is-asean {
 }
 
 @media (max-width: 720px) {
-  .header-nav {
-    display: none;
-  }
   .grid-2 {
     grid-template-columns: 1fr;
   }
