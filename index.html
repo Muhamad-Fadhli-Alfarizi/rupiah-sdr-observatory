@@ -1,580 +1,573 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rupiah. — 155-Currency SDR Control Chart Observatory (SNSA V 2026)</title>
-  <meta name="description" content="Interactive spatial telemetry dashboard visualizing the SNSA V (2026) / BIAStatistics Vol. 6 No. 2 paper: Analisis Performa Rupiah Terhadap Mata Uang Global Menggunakan X̄ Control Chart." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <title>Rupiah. Observatory — Analisis Performa Rupiah Terhadap 155 Mata Uang Global (SNSA V 2026)</title>
+  <meta name="description" content="Ringkasan interaktif makalah SNSA V (2026) yang mengevaluasi pergerakan rupiah terhadap IMF SDR selama 61 bulan (Apr 2021–Apr 2026) dan membandingkan skor Z dari 155 mata uang dunia." />
+  <link rel="canonical" href="https://muhamad-fadhli-alfarizi.github.io/rupiah-sdr-observatory/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Rupiah. Observatory — Performa Rupiah Terhadap 155 Mata Uang Global" />
+  <meta property="og:description" content="IDR +2,52σ · peringkat #7/155 · melewati UCL (L = 2). Visualisasi data-jurnal dari makalah SNSA V (2026), Departemen Statistika FMIPA Unpad." />
+  <meta property="og:url" content="https://muhamad-fadhli-alfarizi.github.io/rupiah-sdr-observatory/" />
+  <meta property="og:image" content="https://muhamad-fadhli-alfarizi.github.io/rupiah-sdr-observatory/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Rupiah. Observatory — SNSA V (2026)" />
+  <meta name="twitter:description" content="IDR +2,52σ · peringkat #7/155 · melewati UCL (L = 2). Data bulanan Apr 2021–Apr 2026 terhadap IMF SDR." />
+  <meta name="twitter:image" content="https://muhamad-fadhli-alfarizi.github.io/rupiah-sdr-observatory/assets/og-card.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    try {
+      var t = localStorage.getItem('ro-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ==================== TOP HEADER BAR ==================== -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <a href="#overview" class="brand" id="brand-home" aria-label="Rupiah SDR Observatory Home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3.6 9h16.8M3.6 15h16.8" />
-              <path d="M12 3a13.5 13.5 0 0 0 0 18M12 3a13.5 13.5 0 0 1 0 18" />
-            </svg>
-          </span>
-          <span class="brand-wordmark">Rupiah<span>.</span></span>
-        </a>
+  <a href="#main" class="skip-link" data-i18n="skip">Lewati ke konten utama</a>
 
-        <div class="search-wrap" role="search">
-          <label for="currency-search" class="sr-only">Search 155 currencies</label>
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input id="currency-search" type="search" autocomplete="off" placeholder="Search 155 currencies, ISO code, country..." />
-            <span class="search-kbd mono">/</span>
-          </div>
-          <div id="search-results" class="search-results" role="listbox" aria-label="Matching currencies"></div>
-        </div>
-      </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#ringkasan" class="brand" aria-label="Rupiah. Observatory">Rupiah<span class="brand-dot">.</span>&nbsp;Observatory</a>
 
-      <div class="topbar-right">
-        <button id="top-l-toggle" type="button" class="l-toggle-pill" title="Toggle control chart width L = 2 (paper baseline) vs L = 3 (99.7% sensitivity test)">
-          <span class="l-dot" aria-hidden="true"></span>
-          <span id="top-l-text" class="mono">L = 2.0 · Breach</span>
-        </button>
-
-        <a href="https://biastatistics.statistics.unpad.ac.id/?journal=biastatistics-special-issue&page=article&op=view&path%5B%5D=365" target="_blank" rel="noopener noreferrer" class="venue-pill" title="Open published article in BIAStatistics Special Issue Vol. 6 No. 2">
-          <span class="venue-avatar" aria-hidden="true">SV</span>
-          <span class="venue-text">
-            <strong>SNSA V · 2026</strong>
-            <small>BIAStatistics 6(2)</small>
-          </span>
-        </a>
-
-        <button id="open-paper-btn" type="button" class="icon-btn" title="Open Paper & Methodology" aria-label="Open Paper and Methodology">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <path d="M14 2v6h6M8 13h8M8 17h5" />
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- ==================== MAIN WORKSPACE FRAME ==================== -->
-    <div class="workspace-frame">
-      <!-- Floating Left Navigation Rail -->
-      <nav class="nav-rail" aria-label="Dashboard sections">
-        <button type="button" class="nav-item active" data-view="overview" aria-current="page" title="Overview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.8" />
-            <rect x="14" y="3" width="7" height="7" rx="1.8" />
-            <rect x="3" y="14" width="7" height="7" rx="1.8" />
-            <rect x="14" y="14" width="7" height="7" rx="1.8" />
-          </svg>
-          <span class="nav-label">Overview</span>
-        </button>
-        <button type="button" class="nav-item" data-view="globe" title="Global Globe">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18" />
-          </svg>
-          <span class="nav-label">Global Globe</span>
-        </button>
-        <button type="button" class="nav-item" data-view="timeline" title="IDR Timeline (Stage 1)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 17l5-5 4 3 5-7 4 4" />
-            <path d="M3 7h18" stroke-dasharray="3 3" opacity="0.6" />
-          </svg>
-          <span class="nav-label">IDR Timeline</span>
-        </button>
-        <button type="button" class="nav-item" data-view="global155" title="155-FX Z-Score (Stage 2)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 20V10M10 20V4M16 20v-7M22 20v-9" />
-          </svg>
-          <span class="nav-label">155-FX Z-Score</span>
-        </button>
-        <button type="button" class="nav-item" data-view="yearly" title="Yearly 2022–2025">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="17" rx="2.5" />
-            <path d="M8 2v4M16 2v4M3 10h18" />
-          </svg>
-          <span class="nav-label">Yearly 2022–26</span>
-        </button>
-        <div class="nav-divider" aria-hidden="true"></div>
-        <button type="button" class="nav-item" data-view="paper" title="Paper & Method">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v18M5 8h14M7 21h10" />
-            <circle cx="12" cy="8" r="2.2" />
-          </svg>
-          <span class="nav-label">Paper &amp; Method</span>
-        </button>
+      <nav class="header-nav" aria-label="Navigasi bagian">
+        <a href="#ringkasan" data-i18n="nav1">Ringkasan</a>
+        <a href="#cara-membaca" data-i18n="nav2">Cara Membaca</a>
+        <a href="#tahap-1" data-i18n="nav3">Tahap 1</a>
+        <a href="#tahap-2" data-i18n="nav4">Tahap 2</a>
+        <a href="#perkembangan" data-i18n="nav5">2022–2026</a>
+        <a href="#sensitivitas-l" data-i18n="nav6">Sensitivitas L</a>
+        <a href="#makalah" data-i18n="nav9">Makalah</a>
       </nav>
 
-      <!-- ==================== MAIN CONTENT STAGE ==================== -->
-      <main class="stage">
-        <!-- ================= VIEW 1: OVERVIEW (Fjora spatial OS layout) ================= -->
-        <section id="view-overview" class="view-panel active" aria-label="Dashboard Overview">
-          <div class="overview-grid">
-            <!-- Left / Center Spatial Column -->
-            <div class="overview-left">
-              <!-- Circular Oceanic Telemetry Globe Hero -->
-              <div class="globe-hero reveal-stagger">
-                <div class="globe-ambient" aria-hidden="true"></div>
-
-                <div class="globe-status-chip mono">
-                  <span class="globe-status-dot" aria-hidden="true"></span>
-                  <span id="globe-chip-text">155 Currencies · vs SDR · 2026</span>
-                </div>
-
-                <!-- Floating HUD Callout Pills with leader accents -->
-                <button type="button" class="callout-pill cp-tl" data-focus-code="IRR">
-                  <span class="cdot crit"></span>
-                  <span>IRR · Iran</span>
-                  <span class="cval mono">+3.89</span>
-                </button>
-                <button type="button" class="callout-pill cp-tr" data-focus-code="USD">
-                  <span class="cdot safe"></span>
-                  <span>USD · 43.4% SDR</span>
-                  <span class="cval mono">−0.92</span>
-                </button>
-                <button type="button" class="callout-pill cp-ml" data-focus-code="EUR">
-                  <span class="cdot safe"></span>
-                  <span>EUR · 29.3% SDR</span>
-                  <span class="cval mono">−0.78</span>
-                </button>
-                <button type="button" class="callout-pill cp-mr" data-focus-code="PHP">
-                  <span class="cdot crit"></span>
-                  <span>PHP · #6</span>
-                  <span class="cval mono">+2.77</span>
-                </button>
-
-                <!-- Circular Globe Centerpiece + Double Concentric HUD Collar -->
-                <div class="globe-collar-wrap">
-                  <svg class="globe-hud-svg" viewBox="0 0 400 400" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="hudCyanArc" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#8eeeff" stop-opacity="0.7" />
-                        <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.08" />
-                        <stop offset="100%" stop-color="#d4a66a" stop-opacity="0.55" />
-                      </linearGradient>
-                    </defs>
-                    <g class="hud-spin-slow">
-                      <circle cx="200" cy="200" r="186" fill="none" stroke="url(#hudCyanArc)" stroke-width="1.2" stroke-dasharray="14 8 2 8" />
-                    </g>
-                    <g class="hud-spin-rev">
-                      <circle cx="200" cy="200" r="194" fill="none" stroke="rgba(140,224,250,0.22)" stroke-width="0.9" stroke-dasharray="2 10" />
-                    </g>
-                    <!-- Subtle leader ticks with dot endpoints onto collar ring -->
-                    <g stroke="rgba(155,238,255,0.42)" stroke-width="1">
-                      <line x1="80" y1="112" x2="18" y2="66" />
-                      <line x1="316" y1="104" x2="380" y2="62" />
-                      <line x1="56" y1="200" x2="6" y2="200" />
-                      <line x1="344" y1="190" x2="394" y2="182" />
-                    </g>
-                    <g fill="#9BEEFF">
-                      <circle cx="80" cy="112" r="2.8" />
-                      <circle cx="316" cy="104" r="2.8" />
-                      <circle cx="56" cy="200" r="2.5" />
-                      <circle cx="344" cy="190" r="2.8" />
-                    </g>
-                  </svg>
-
-                  <div class="globe-ring-frame">
-                    <div id="overview-globe-mount" class="globe-ring-inner"></div>
-                  </div>
-                </div>
-
-                <!-- Signature Interactive Bottom Alert Pill (Fjora "Pen 04 • Low oxygen") -->
-                <button id="idr-alert-pill" type="button" class="alert-pill crit" aria-expanded="false">
-                  <svg id="idr-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 9v4M12 17h.01" />
-                    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-                  </svg>
-                  <span id="idr-alert-text">IDR · Out of Control (&gt; 2σ)</span>
-                </button>
-                <span id="idr-anchor-ring" class="alert-anchor-ring crit" aria-hidden="true"></span>
-
-                <!-- CAD Scale Bar + Mini Zoom Controls -->
-                <div class="scale-bar mono">
-                  <div class="scale-line"></div>
-                  <span>SDR · 155 FX</span>
-                </div>
-                <div class="globe-zoom-bar" aria-label="Globe zoom controls">
-                  <button type="button" class="mini-ctrl-btn" id="globe-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
-                  <button type="button" class="mini-ctrl-btn" id="globe-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
-                  <button type="button" class="mini-ctrl-btn" id="globe-reset" title="Reset to Indonesia" aria-label="Reset globe to Indonesia">⌖</button>
-                </div>
-
-                <!-- Right-Edge Stacked Layer Pills (Fjora Oxygen/Temp/Biomass/Feeding) -->
-                <div class="layer-pills" role="group" aria-label="Globe layer mode">
-                  <button type="button" class="layer-pill active" data-layer="zscore">Z-Score</button>
-                  <button type="button" class="layer-pill" data-layer="yearly">2022–26</button>
-                  <button type="button" class="layer-pill" data-layer="top10">Top 10</button>
-                  <button type="button" class="layer-pill" data-layer="sdr">SDR Core</button>
-                </div>
-
-                <!-- Floating Frosted Currency Detail Popover (Fjora "Pen 04 • Atlantic salmon" visual header card) -->
-                <aside id="detail-popover" class="detail-popover" aria-label="Selected currency comparison">
-                  <div class="pop-visual-banner">
-                    <div id="pop-mini-chart" class="pop-mini-chart" aria-hidden="true"></div>
-                    <div class="pop-top-row">
-                      <span id="pop-badge" class="pop-badge crit">Out of Control</span>
-                      <button id="pop-close-btn" type="button" class="pop-close" aria-label="Close detail card">✕</button>
-                    </div>
-                  </div>
-                  <div class="pop-body">
-                    <div>
-                      <h3 id="pop-title" class="pop-title">IDR · Indonesian Rupiah</h3>
-                      <p id="pop-sub" class="pop-sub">Indonesia · Southeast Asia · Rank #7 / 155</p>
-                    </div>
-                    <div class="pop-hero-row">
-                      <div>
-                        <div id="pop-z" class="pop-z-big tabular">+2.52σ</div>
-                      </div>
-                      <div id="pop-z-note" class="pop-z-note mono">UCL +2.00</div>
-                    </div>
-                    <div class="pop-stats">
-                      <div class="pop-stat-cell">
-                        <span>Year</span>
-                        <strong id="pop-year" class="mono">2026</strong>
-                      </div>
-                      <div class="pop-stat-cell">
-                        <span>Δ vs IDR</span>
-                        <strong id="pop-delta" class="mono">0.00σ</strong>
-                      </div>
-                      <div class="pop-stat-cell">
-                        <span>Data</span>
-                        <strong id="pop-source" class="mono">Table 2</strong>
-                      </div>
-                    </div>
-                    <p id="pop-desc" style="margin:0; font-size:10.5px; color:var(--ink-muted); line-height:1.4;"></p>
-                    <button id="pop-primary-cta" type="button" class="pop-cta">Simulate L = 3 (99.7%)</button>
-                    <button id="pop-secondary-cta" type="button" class="pop-cta secondary">Inspect in 155-FX Chart →</button>
-                  </div>
-                </aside>
-              </div>
-
-              <!-- Lower Row: Radial Mix + Capsule Trajectory -->
-              <div class="overview-bottom">
-                <section class="glass-card mix-card reveal-stagger reveal-delay-1" aria-label="Composition Mix">
-                  <div class="card-head">
-                    <div>
-                      <h3 class="card-title">SDR &amp; Control Mix</h3>
-                      <p id="mix-sub" class="card-sub">IMF basket weights (Aug 2023)</p>
-                    </div>
-                    <div class="seg-switch" role="group" aria-label="Mix mode">
-                      <button type="button" class="active" data-mix="sdr">SDR</button>
-                      <button type="button" data-mix="bands">155 FX</button>
-                    </div>
-                  </div>
-                  <div class="radial-mix-body">
-                    <div id="radial-svg-wrap" class="radial-svg-wrap"></div>
-                    <div id="radial-legend" class="radial-legend"></div>
-                  </div>
-                </section>
-
-                <section class="glass-card traj-card reveal-stagger reveal-delay-2" aria-label="Control Trajectory">
-                  <div class="card-head">
-                    <div>
-                      <h3 class="card-title">Control Trajectory</h3>
-                      <p id="traj-sub" class="card-sub">Top 10 Table 2 standardized Z-scores vs UCL</p>
-                    </div>
-                    <div class="traj-controls">
-                      <select id="traj-mode-select" class="mini-select" aria-label="Select trajectory series">
-                        <option value="top10">Top 10 &gt; UCL</option>
-                        <option value="annual">2022–26 IDR</option>
-                        <option value="monthly12">Last 12 Mo</option>
-                      </select>
-                      <button type="button" id="traj-expand-btn" class="mini-ctrl-btn" title="Open full chart view" aria-label="Open full chart view">⤢</button>
-                    </div>
-                  </div>
-                  <div id="traj-chart-area" class="traj-chart-area"></div>
-                </section>
-              </div>
-            </div>
-
-            <!-- Right Telemetry Column (3 stacked cards matching Fjora) -->
-            <div class="overview-right">
-              <!-- Card 1: Study Overview 2x2 -->
-              <section class="glass-card site-card reveal-stagger reveal-delay-1" aria-label="Study Overview">
-                <div class="card-head">
-                  <div>
-                    <h3 class="card-title">Study Overview</h3>
-                    <p class="card-sub">Apr 2021 – Apr 2026 · 61 months</p>
-                  </div>
-                  <span class="status-pill crit mono" id="overview-badge">1 Breach</span>
-                </div>
-
-                <div class="kpi-2x2">
-                  <div class="kpi-tile">
-                    <div class="kpi-label"><span>IDR / SDR</span><span class="mono">Apr '26</span></div>
-                    <div class="kpi-val tabular">23,757</div>
-                    <div id="spark-idr"></div>
-                  </div>
-
-                  <div class="kpi-tile">
-                    <div class="kpi-label"><span>Top 10 &gt; UCL</span><span class="mono">Tbl 2</span></div>
-                    <div class="kpi-val tabular">10<small>FX</small></div>
-                    <div id="top10-matrix" class="pen-matrix" aria-label="Top 10 currencies matrix"></div>
-                  </div>
-
-                  <div class="kpi-tile">
-                    <div class="kpi-label"><span>IDR Z-Score</span><span id="kpi-z-year" class="mono">2026</span></div>
-                    <div id="kpi-z-val" class="kpi-val tabular">+2.52<small>σ</small></div>
-                    <div id="spark-z"></div>
-                  </div>
-
-                  <div class="kpi-tile">
-                    <div class="kpi-label"><span>Confidence</span><span id="kpi-l-label" class="mono">L = 2.0</span></div>
-                    <div id="conf-gauge"></div>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Card 2: IDR Regime 2022–2026 Scrubber (Fjora "Pen 04 • Aeration") -->
-              <section class="glass-card regime-card reveal-stagger reveal-delay-2" aria-label="Yearly Regime Scrubber">
-                <div class="regime-head">
-                  <div>
-                    <h3 class="card-title">IDR Regime · 2022–2026</h3>
-                    <p id="regime-status-text" class="regime-status-text">2026 · Out of Control (#7 / 155)</p>
-                  </div>
-                  <button id="regime-play-btn" type="button" class="play-btn" title="Auto-play yearly progression" aria-label="Play yearly progression">
-                    <svg id="regime-play-icon" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M8 5.5v13l10-6.5L8 5.5Z" />
-                    </svg>
-                  </button>
-                </div>
-                <div id="regime-bars" class="regime-bars" role="group" aria-label="Select study year"></div>
-              </section>
-
-              <!-- Card 3: Key Paper Findings (Fjora "Recent Messages") -->
-              <section class="glass-card findings-card reveal-stagger reveal-delay-3" aria-label="Key Paper Findings">
-                <div class="card-head">
-                  <h3 class="card-title">Key Paper Findings</h3>
-                  <button type="button" id="findings-view-all" class="view-all-link">View paper</button>
-                </div>
-                <div id="findings-list" class="findings-list"></div>
-              </section>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================= VIEW 2: EXPANDED GLOBE ================= -->
-        <section id="view-globe" class="view-panel" aria-label="Expanded Global Currency Globe">
-          <div class="glass-card subview-card">
-            <div class="subview-header">
-              <div>
-                <h2>Global SDR Performance Globe</h2>
-                <p>Interactive orthographic globe mapping all 155 currencies against the IMF Special Drawing Rights basket. Click any glowing beacon to compare against the Indonesian Rupiah.</p>
-              </div>
-              <div class="chip-row" id="exp-globe-layers">
-                <button type="button" class="filter-chip active" data-layer="zscore">Z-Score</button>
-                <button type="button" class="filter-chip" data-layer="top10">Top 10 &gt; UCL</button>
-                <button type="button" class="filter-chip" data-layer="sdr">SDR Basket</button>
-              </div>
-            </div>
-            <div class="globe-expanded-layout">
-              <div class="globe-expanded-stage">
-                <div class="globe-collar-wrap">
-                  <div class="globe-ring-frame">
-                    <div id="expanded-globe-mount" class="globe-ring-inner"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="paper-block">
-                <h3 id="exp-sel-title">IDR · Indonesian Rupiah</h3>
-                <p id="exp-sel-sub">Rank #7 / 155 · Exact Table 2 value</p>
-                <div class="stats-strip">
-                  <div class="stat-box"><span>Standardized Z</span><strong id="exp-sel-z" class="mono">+2.52σ</strong></div>
-                  <div class="stat-box"><span>Status vs UCL</span><strong id="exp-sel-status">Out of Control</strong></div>
-                </div>
-                <p id="exp-sel-desc">At 30 April 2026, IDR reached Rp 23,757.34 per SDR, breaching the L = 2 upper control limit relative to both its own 5-year history and global peers.</p>
-                <div class="chip-row">
-                  <button type="button" class="filter-chip" data-focus-code="IDR">IDR</button>
-                  <button type="button" class="filter-chip" data-focus-code="IRR">IRR</button>
-                  <button type="button" class="filter-chip" data-focus-code="LYD">LYD</button>
-                  <button type="button" class="filter-chip" data-focus-code="PHP">PHP</button>
-                  <button type="button" class="filter-chip" data-focus-code="USD">USD</button>
-                  <button type="button" class="filter-chip" data-focus-code="EUR">EUR</button>
-                </div>
-                <p style="font-size:10.5px; color:var(--ink-dim); margin-top:4px;">Note: Exact Z-scores are shown for the 10 Table 2 currencies; the remaining 145 countries use deterministic reconstructions aligned with Paper Figures 2–6.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================= VIEW 3: STAGE 1 IDR TIMELINE ================= -->
-        <section id="view-timeline" class="view-panel" aria-label="Stage 1 IDR Internal Control Chart">
-          <div class="glass-card subview-card">
-            <div class="subview-header">
-              <div>
-                <h2>Stage 1 · Internal X̄ Control Chart (IDR / SDR)</h2>
-                <p>61 monthly end-of-month observations (April 2021 – April 2026) monitoring IDR against its own 5-year mean and standard deviation. White dots mark exact Table 1 values; cyan dots trace Paper Figure 1.</p>
-              </div>
-              <div class="chip-row">
-                <span class="mono" style="font-size:11px; color:var(--ink-muted);">L Width:</span>
-                <button type="button" class="filter-chip active" data-set-l="2">L = 2 (Paper)</button>
-                <button type="button" class="filter-chip" data-set-l="3">L = 3 (99.7%)</button>
-              </div>
-            </div>
-
-            <div class="stats-strip" id="stage1-stats"></div>
-            <div id="stage1-chart-box" class="full-chart-box"></div>
-
-            <div>
-              <h3 style="margin:0 0 8px; font-size:13px;">Published Paper Table 1 — Exact Exchange Rates vs SDR</h3>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>USD / SDR</th>
-                      <th>EUR / SDR</th>
-                      <th>IDR / SDR</th>
-                      <th>Status vs UCL</th>
-                    </tr>
-                  </thead>
-                  <tbody id="table1-body"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================= VIEW 4: STAGE 2 155-FX Z-SCORE ================= -->
-        <section id="view-global155" class="view-panel" aria-label="Stage 2 Cross-Country 155 Currency Chart">
-          <div class="glass-card subview-card">
-            <div class="subview-header">
-              <div>
-                <h2>Stage 2 · 155 Global Currencies Z-Score Control Chart</h2>
-                <p>Cross-currency standardization Z = (xᵢⱼ − x̄ⱼ) / sⱼ removing nominal scale differences. Exact Table 2 values highlight the 10 currencies above UCL at L = 2 (including IDR at #7).</p>
-              </div>
-              <div class="chip-row">
-                <select id="s2-year-select" class="mini-select" aria-label="Select chart year">
-                  <option value="2026">2026 (Latest)</option>
-                  <option value="2025">2025</option>
-                  <option value="2024">2024</option>
-                  <option value="2023">2023</option>
-                  <option value="2022">2022</option>
-                </select>
-                <button type="button" class="filter-chip active" data-s2-filter="all">All 155</button>
-                <button type="button" class="filter-chip" data-s2-filter="top10">Top 10 (Table 2)</button>
-                <button type="button" class="filter-chip" data-s2-filter="sdr">SDR Core</button>
-              </div>
-            </div>
-
-            <div id="stage2-chart-box" class="full-chart-box"></div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th><button type="button" data-sort="rank">Rank</button></th>
-                    <th><button type="button" data-sort="code">Code</button></th>
-                    <th><button type="button" data-sort="country">Country</button></th>
-                    <th>Region</th>
-                    <th><button type="button" data-sort="z">Z-Score</button></th>
-                    <th>Control Status</th>
-                    <th>Provenance</th>
-                  </tr>
-                </thead>
-                <tbody id="table155-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================= VIEW 5: YEARLY 2022–2026 ================= -->
-        <section id="view-yearly" class="view-panel" aria-label="Annual IDR Progression 2022 to 2026">
-          <div class="glass-card subview-card">
-            <div class="subview-header">
-              <div>
-                <h2>Annual Progression · 2022 to 2026</h2>
-                <p>How IDR shifted from below the global Center Line (2022) to approaching CL (2023), crossing above CL (2024), and breaching the Upper Control Limit (2025–2026).</p>
-              </div>
-              <button type="button" id="yearly-play-btn" class="filter-chip active">▶ Play Progression</button>
-            </div>
-
-            <div id="yearly-cards" class="yearly-cards"></div>
-            <div id="yearly-detail-card" class="paper-block"></div>
-            <div id="yearly-chart-box" class="full-chart-box"></div>
-          </div>
-        </section>
-
-        <!-- ================= VIEW 6: PAPER & METHOD ================= -->
-        <section id="view-paper" class="view-panel" aria-label="Paper Details and Methodology">
-          <div class="glass-card subview-card">
-            <div class="subview-header">
-              <div>
-                <h2 id="paper-title-main">Analisis Performa Rupiah Terhadap Mata Uang Global Menggunakan X̄ Control Chart</h2>
-                <p id="paper-venue-sub">Seminar Nasional Statistika Aktuaria V (2026) · BIAStatistics Special Issue, Vol. 6 No. 2, pp. 63–70 · ISSN 2087-2590 / e-ISSN 2599-2546</p>
-              </div>
-              <a id="paper-journal-link" href="https://biastatistics.statistics.unpad.ac.id/?journal=biastatistics-special-issue&page=article&op=view&path%5B%5D=365" target="_blank" rel="noopener noreferrer" class="filter-chip active">Read Journal Article ↗</a>
-            </div>
-
-            <div class="paper-grid">
-              <div style="display:flex; flex-direction:column; gap:12px;">
-                <div class="paper-block">
-                  <h3>Abstract (Indonesian — Verbatim Summary)</h3>
-                  <p id="paper-abstract"></p>
-                </div>
-
-                <div class="paper-block">
-                  <h3>Interactive L-Sensitivity Simulator (Section 2.4)</h3>
-                  <p>The paper sets <strong>L = 2</strong> so anomalies in standardized scores (S ≈ 1) remain detectable. Slide <strong>L</strong> below to see how widening to L = 3 (99.7%) masks IDR's +2.52σ deviation across the entire dashboard.</p>
-                  <div class="l-slider-row">
-                    <span class="mono" style="font-size:11px;">1.5</span>
-                    <input id="l-slider" type="range" min="1.5" max="3.5" step="0.1" value="2.0" aria-label="Control chart width L" />
-                    <span class="mono" style="font-size:11px;">3.5</span>
-                  </div>
-                  <div class="stats-strip" id="sim-stats"></div>
-                </div>
-
-                <div class="paper-block">
-                  <h3>Formulas &amp; Standardization</h3>
-                  <div class="formula-box mono">
-                    <span>Z<sub>ij</sub> = (x<sub>ij</sub> − x̄<sub>j</sub>) / s<sub>j</sub></span>
-                    <span>UCL = θ̄ + L × S(θ̄) &nbsp;|&nbsp; CL = θ̄ &nbsp;|&nbsp; LCL = θ̄ − L × S(θ̄)</span>
-                  </div>
-                  <p><strong>Macroeconomic Context (Paper Sec. I):</strong> USD/IDR hit <strong>Rp 17,800</strong> (abstract) / <strong>Rp 17,600</strong> (intro) in May 2026 — surpassing the early-1998 Asian Financial Crisis (~Rp 17,000), 52-week range Rp 16,085 – Rp 17,800.5 (+8.0% YoY). Bank Indonesia held BI-Rate at <strong>4.75%</strong> with Spot, Offshore NDF, and Domestic DNDF stabilization.</p>
-                </div>
-              </div>
-
-              <div style="display:flex; flex-direction:column; gap:12px;">
-                <div class="paper-block">
-                  <h3>Authors (17 · Universitas Padjadjaran)</h3>
-                  <div id="authors-chips" class="authors-chips"></div>
-                  <p style="font-size:10.5px;">Correspondence: <span class="mono">yuyun.hidayat@unpad.ac.id</span> · Departemen Statistika FMIPA Unpad</p>
-                </div>
-
-                <div class="paper-block">
-                  <h3>IMF SDR Basket (Aug 2023)</h3>
-                  <div id="paper-sdr-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-                </div>
-
-                <div class="paper-block">
-                  <h3>References (Paper [1]–[11])</h3>
-                  <ul id="paper-refs" class="ref-list"></ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <footer class="footnote-bar">
-          <span>Exact paper data: Table 1 (9 pinned rows), Table 2 (Top 10 Z-scores), SDR weights &amp; macro facts. Intermediate points &amp; remaining 145 FX reconstructed transparently from Figs. 1–6.</span>
-          <span class="mono">Built by Muhamad Fadhli Alfarizi · Unpad Statistics</span>
-        </footer>
-      </main>
+      <div class="header-controls">
+        <button id="lang-toggle" type="button" class="ctrl-btn" aria-label="Ganti bahasa Indonesia / Inggris">EN</button>
+        <button id="theme-toggle" type="button" class="ctrl-btn" aria-label="Ganti tema terang / gelap">Gelap</button>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <!-- Shared Hover Tooltip -->
-  <div id="globe-tooltip" class="globe-tooltip" role="tooltip"></div>
+  <main id="main">
+    <!-- ==================== 1. RINGKASAN ==================== -->
+    <section id="ringkasan" class="section hero-section">
+      <div class="container">
+        <div class="hero-kicker" data-i18n="heroKicker">Seminar Nasional Statistika Aktuaria V (2026) · Departemen Statistika FMIPA Unpad</div>
+        <h1 data-i18n="heroTitle">Analisis Performa Rupiah Terhadap Mata Uang Global Menggunakan X̄ Control Chart</h1>
+        <div class="hero-finding tabular" role="status" data-i18n="heroFinding">
+          <span aria-hidden="true">◆</span>
+          <span>IDR +2,52σ · peringkat #7/155 · melewati UCL (L = 2)</span>
+        </div>
 
-  <script type="module" src="js/app.js"></script>
+        <p class="prose" data-i18n="heroLead">
+          Makalah ini memeriksa apakah pelemahan rupiah pada 2026 sekadar mengikuti tren global atau telah menyimpang secara statistik dari riwayatnya sendiri dibandingkan 154 mata uang lain. Data akhir bulan periode April 2021 – April 2026 (61 bulan) diukur terhadap Special Drawing Rights (SDR) IMF.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi1Label">IDR per SDR (30 Apr 2026)</div>
+            <div class="kpi-value is-alert tabular">Rp 23.757,34</div>
+            <div class="kpi-note" data-i18n="kpi1Note">Data paper (Tabel 1) · melewati UCL internal</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi2Label">Skor Z IDR (155 mata uang)</div>
+            <div class="kpi-value is-idr tabular">+2,51927σ</div>
+            <div class="kpi-note" data-i18n="kpi2Note">Data paper (Tabel 2) · peringkat #7 dari 155</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi3Label">Penguatan puncak internal</div>
+            <div class="kpi-value tabular">Agu 2022</div>
+            <div class="kpi-note" data-i18n="kpi3Note">31 Agustus 2022 · terdekat dengan LCL</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi4Label">USD/IDR Mei 2026 (paper)</div>
+            <div class="kpi-value tabular">Rp 17.800</div>
+            <div class="kpi-note" data-i18n="kpi4Note">Abstrak: Rp 17.800 · Pendahuluan: Rp 17.600</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-i18n="rqTitle">Pertanyaan penelitian</h3>
+            <p class="small muted" style="margin:0" data-i18n="rqBody">Apakah pelemahan rupiah pada 2026 merupakan anomali spesifik Indonesia, atau bagian dari pergeseran nilai tukar yang dialami mata uang dunia secara bersamaan?</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="objTitle">Tiga tujuan penelitian</h3>
+            <ol class="small muted" style="margin:0;padding-left:18px" data-i18n-html="objList">
+              <li>Menganalisis performa IDR terhadap SDR periode 2021–2026 dengan X̄ Control Chart.</li>
+              <li>Membandingkan posisi IDR di antara 155 mata uang berbasis skor Z.</li>
+              <li>Mengkaji apakah pelemahan melewati Rp 17.600/USD bersifat spesifik domestik atau tren global.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h3 data-i18n="concTitle">Kesimpulan utama</h3>
+            <p class="small muted" style="margin:0" data-i18n="concBody">Baik secara internal maupun lintas 155 mata uang, IDR berada di atas UCL pada L = 2 (out of control). Pola ini menunjukkan penyimpangan signifikan yang memerlukan evaluasi faktor domestik di luar tekanan eksternal.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CARA MEMBACA GRAFIK ==================== -->
+    <section id="cara-membaca" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec2Num">Bagian 2</p>
+        <h2 data-i18n="sec2Title">Cara membaca grafik</h2>
+        <p class="prose" data-i18n="sec2Lead">
+          Pada nilai tukar terhadap SDR, angka yang <strong>lebih tinggi</strong> berarti dibutuhkan lebih banyak rupiah untuk memperoleh 1 unit SDR (rupiah <strong>melemah</strong>). Karena itu, posisi di atas batas atas (UCL) tidak berarti "baik", melainkan sinyal pelemahan yang perlu dievaluasi.
+        </p>
+
+        <div class="grid-4">
+          <div class="card">
+            <span class="badge badge-alert" data-i18n="read1Badge">◆ Di atas UCL (&gt; +2σ)</span>
+            <p class="small muted" style="margin:10px 0 0" data-i18n="read1Text">Pelemahan melebihi variasi normal historis. Ditandai dengan warna merah dan bentuk belah ketupat agar tidak bergantung pada warna saja.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-ok" data-i18n="read2Badge">Di bawah LCL (&lt; −2σ)</span>
+            <p class="small muted" style="margin:10px 0 0" data-i18n="read2Text">Mata uang menunjukkan ketahanan atau penguatan relatif terhadap SDR selama periode pengamatan.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-neutral" data-i18n="read3Badge">Kurva naik = melemah</span>
+            <p class="small muted" style="margin:10px 0 0" data-i18n="read3Text">Nilai tukar dicatat sebagai unit mata uang lokal per 1 SDR. Kenaikan kurva berarti daya beli mata uang terhadap SDR menurun.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-paper" data-i18n="read4Badge">Lebar batas L = 2</span>
+            <p class="small muted" style="margin:10px 0 0" data-i18n="read4Text">Secara distribusi normal, L = 2 mencakup ~95,4% dua sisi (atau 97,7% satu sisi batas atas). Paper menyebut "~95%" di abstrak dan "97,7%" di Bagian III.</p>
+          </div>
+        </div>
+
+        <div class="callout" data-i18n-html="zNote">
+          <strong>Apa yang diukur skor Z?</strong> Skor Z dihitung per mata uang terhadap riwayatnya sendiri sepanjang April 2021 – April 2026: <code>Z = (x − x̄) / s</code>. Angka Z tidak membandingkan level nominal antarnegara secara langsung, melainkan seberapa jauh tiap mata uang menyimpang dari rata-ratanya sendiri.
+        </div>
+
+        <h3 style="margin-top:20px" data-i18n="glossTitle">Glosarium istilah singkat</h3>
+        <div class="glossary-row" role="group" aria-label="Glosarium">
+          <button type="button" class="glossary-btn" data-term="UCL">UCL</button>
+          <button type="button" class="glossary-btn" data-term="CL">CL</button>
+          <button type="button" class="glossary-btn" data-term="LCL">LCL</button>
+          <button type="button" class="glossary-btn" data-term="σ">σ</button>
+          <button type="button" class="glossary-btn" data-term="SDR">SDR</button>
+          <button type="button" class="glossary-btn" data-term="X̄">X̄</button>
+          <button type="button" class="glossary-btn" data-term="Z">Z</button>
+        </div>
+        <div id="glossary-panel" class="glossary-panel" role="region" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. TAHAP 1: IDR VS DIRINYA SENDIRI ==================== -->
+    <section id="tahap-1" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec3Num">Bagian 3</p>
+        <h2 data-i18n="sec3Title">Tahap 1: IDR terhadap dirinya sendiri (61 bulan)</h2>
+        <p class="prose" data-i18n="sec3Lead">
+          Memantau nilai tukar akhir bulan IDR/SDR dari April 2021 hingga April 2026 terhadap rata-rata dan simpangan bakunya sendiri. Setelah menguat hingga puncaknya pada 31 Agustus 2022, rupiah melemah bertahap hingga menembus batas kendali atas pada 30 April 2026 (Rp 23.757,34/SDR).
+        </p>
+
+        <div class="provenance-note">
+          <span class="badge badge-paper" data-i18n="provPaper">Data paper</span>
+          <span data-i18n="s1Prov1">9 titik Tabel 1 (Apr–Nov 2021 &amp; Apr 2026) adalah angka eksak dari PDF.</span>
+          <span class="badge badge-recon" data-i18n="provRecon">Rekonstruksi</span>
+          <span data-i18n="s1Prov2">52 titik antara Des 2021 – Mar 2026 didigitasi mengikuti kurva Gambar 1.</span>
+        </div>
+
+        <figure class="figure-box">
+          <div class="figure-head">
+            <div>
+              <p class="figure-title" data-i18n="s1FigTitle">Peta kendali bulanan IDR per 1 SDR (April 2021 – April 2026, L = 2)</p>
+              <p class="figure-sub tabular" id="s1-limits-sub">CL ≈ Rp 20.972 · LCL ≈ Rp 18.750 · UCL ≈ Rp 23.194</p>
+            </div>
+            <div class="figure-actions">
+              <button type="button" class="ctrl-btn" id="s1-dl-svg" data-i18n="dlSvg">Unduh SVG</button>
+              <button type="button" class="ctrl-btn" id="s1-dl-png" data-i18n="dlPng">Unduh PNG</button>
+              <button type="button" class="ctrl-btn" id="s1-dl-csv" data-i18n="dlCsv">Unduh CSV</button>
+            </div>
+          </div>
+          <div id="stage1-chart" class="chart-canvas" role="img" aria-label="Grafik bulanan IDR terhadap SDR dari April 2021 sampai April 2026 dengan garis CL, UCL, dan LCL.">
+            <p class="small muted" data-i18n="chartFallback">Memuat grafik bulanan IDR/SDR… (ringkasan tabel tersedia di bawah).</p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--idr)"></span><span data-i18n="legPaper">Data paper (Tabel 1)</span></span>
+            <span class="legend-item"><span class="swatch hollow"></span><span data-i18n="legRecon">Rekonstruksi (Gambar 1)</span></span>
+            <span class="legend-item"><span class="swatch diamond" style="background:var(--ucl)"></span><span data-i18n="legBreach">Melewati UCL (&gt; L×σ)</span></span>
+            <span class="legend-item"><span class="swatch line-dashed"></span><span>UCL / LCL</span></span>
+          </div>
+          <figcaption class="chart-caption" data-i18n="s1Caption">Ringkasan teks: Posisi terkuat (terendah terhadap SDR) terjadi pada 31 Agustus 2022 mendekati LCL. Satu-satunya titik yang melewati UCL pada L = 2 adalah 30 April 2026 (Rp 23.757,34/SDR). Batas dihitung ulang dari 61 titik gabungan sehingga merupakan aproksimasi terhadap Gambar 1 asli.</figcaption>
+        </figure>
+
+        <h3 style="margin-top:24px" data-i18n="t1Title">Tabel 1. Nilai tukar eksak terhadap SDR (dikutip dari paper)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thDate">Tanggal</th>
+                <th>USD / SDR</th>
+                <th>EUR / SDR</th>
+                <th>IDR / SDR</th>
+                <th data-i18n="thSource">Sumber</th>
+              </tr>
+            </thead>
+            <tbody id="table1-body">
+              <tr><td class="tabular">2021-04-30</td><td class="tabular">$1,43</td><td class="tabular">€1,19</td><td class="tabular">Rp 20.698,66</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2021-05-31</td><td class="tabular">$1,45</td><td class="tabular">€1,18</td><td class="tabular">Rp 20.638,88</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2021-06-30</td><td class="tabular">$1,42</td><td class="tabular">€1,20</td><td class="tabular">Rp 20.679,63</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2021-07-31</td><td class="tabular">$1,43</td><td class="tabular">€1,20</td><td class="tabular">Rp 20.660,25</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2021-08-31</td><td class="tabular">$1,42</td><td class="tabular">€1,21</td><td class="tabular">Rp 20.289,29</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2021-09-30</td><td class="tabular">$1,41</td><td class="tabular">€1,22</td><td class="tabular">Rp 20.195,26</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2021-10-31</td><td class="tabular">$1,42</td><td class="tabular">€1,22</td><td class="tabular">Rp 20.088,40</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2021-11-30</td><td class="tabular">$1,40</td><td class="tabular">€1,24</td><td class="tabular">Rp 20.011,20</td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr class="is-idr"><td class="tabular">2026-04-30</td><td class="tabular">$1,37</td><td class="tabular">€1,17</td><td class="tabular">Rp 23.757,34</td><td><span class="badge badge-alert">◆ &gt; UCL · Data paper</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. TAHAP 2: 155 MATA UANG ==================== -->
+    <section id="tahap-2" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec4Num">Bagian 4</p>
+        <h2 data-i18n="sec4Title">Tahap 2: Perbandingan 155 mata uang (skor Z)</h2>
+        <p class="prose" data-i18n="sec4Lead">
+          Setiap mata uang distandarisasi terhadap riwayatnya sendiri sepanjang 2021–2026 agar penyimpangan antarnegara bisa dibandingkan pada skala yang sama. Pada 2026, Indonesia mencatat Z = +2,51927 (peringkat #7 dari 155 mata uang dengan pelemahan relatif terbesar) dan melewati UCL (L = 2).
+        </p>
+
+        <div class="provenance-note">
+          <span class="badge badge-paper" data-i18n="provPaper">Data paper</span>
+          <span data-i18n="s2Prov1">10 mata uang Tabel 2 adalah nilai eksak PDF (dengan koreksi label INR = India, BTN = Bhutan).</span>
+          <span class="badge badge-recon" data-i18n="provRecon">Rekonstruksi</span>
+          <span data-i18n="s2Prov2">145 mata uang lainnya adalah rekonstruksi deterministik mengikuti sebaran Gambar 2.</span>
+        </div>
+
+        <figure class="figure-box">
+          <div class="figure-head">
+            <div>
+              <p class="figure-title" data-i18n="s2FigTitle">Grafik titik terurut 155 mata uang berdasarkan skor Z (diurutkan tertinggi ke terendah)</p>
+              <p class="figure-sub" data-i18n="s2FigSub">Tampilan bawaan 2D ringan. IDR ditandai warna biru gelap &amp; belah ketupat; nilai melewati UCL ditandai merah.</p>
+            </div>
+            <div class="figure-actions">
+              <button type="button" class="ctrl-btn" id="preset-idr" data-i18n="btnFocusIdr">Fokus IDR</button>
+              <button type="button" class="ctrl-btn" id="preset-asean" data-i18n="btnAsean">ASEAN</button>
+              <button type="button" class="ctrl-btn" id="toggle-globe" data-i18n="btnViewGlobe">Lihat globe</button>
+              <button type="button" class="ctrl-btn" id="s2-dl-svg" data-i18n="dlSvg">Unduh SVG</button>
+              <button type="button" class="ctrl-btn" id="s2-dl-png" data-i18n="dlPng">Unduh PNG</button>
+            </div>
+          </div>
+          <div id="stage2-dotplot" class="chart-canvas" role="img" aria-label="Grafik titik 2D skor Z dari 155 mata uang terurut dari tertinggi ke terendah, dengan IDR peringkat 7 di atas UCL."></div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="swatch diamond" style="background:var(--idr)"></span><span>IDR (#7 · +2,52σ)</span></span>
+            <span class="legend-item"><span class="swatch diamond" style="background:var(--ucl)"></span><span data-i18n="legUcl155">Melewati UCL (◆)</span></span>
+            <span class="legend-item"><span class="swatch" style="background:var(--peer)"></span><span data-i18n="legPeer">Mata uang lain (rekonstruksi)</span></span>
+            <span class="legend-item"><span class="swatch line-dashed"></span><span>UCL (+L) / LCL (−L)</span></span>
+          </div>
+          <figcaption class="chart-caption" id="globe-status-msg" data-i18n="s2Caption">Ringkasan teks: 10 mata uang melampaui +2,0σ pada Tabel 2 paper (Iran tertinggi +3,89σ; Indonesia #7 +2,52σ). Pilih tombol ASEAN untuk menyorot IDR, PHP, THB, MYR, VND, dan SGD.</figcaption>
+        </figure>
+
+        <!-- Opt-in desktop-only Globe container (never auto-loaded) -->
+        <div id="globe-optin-panel" class="globe-panel" hidden>
+          <div class="figure-head">
+            <div>
+              <p class="figure-title" data-i18n="globeTitle">Tampilan opsional: Globe sebaran skor Z</p>
+              <p class="figure-sub" data-i18n="globeSub">Dimuat atas permintaan (desktop saja, tanpa rotasi otomatis). Seret untuk memutar; jeda otomatis saat keluar layar.</p>
+            </div>
+            <button type="button" class="ctrl-btn" id="close-globe" data-i18n="closeGlobe">Tutup globe</button>
+          </div>
+          <div id="globe-mount" class="globe-canvas-wrap"></div>
+        </div>
+
+        <figure class="figure-box">
+          <div class="figure-head">
+            <div>
+              <p class="figure-title" data-i18n="histTitle">Distribusi skor Z (155 mata uang) dan persentil IDR</p>
+              <p class="figure-sub tabular" id="hist-sub">IDR berada di persentil ke-95,5 (di atas 95,5% mata uang dalam dataset).</p>
+            </div>
+          </div>
+          <div id="z-histogram" class="chart-canvas" role="img" aria-label="Histogram distribusi skor Z 155 mata uang dengan penanda posisi IDR dan batas UCL."></div>
+          <figcaption class="chart-caption" data-i18n="histCaption">Catatan: Sebaran di luar 10 nilai Tabel 2 menggunakan rekonstruksi sesuai Gambar 2; hanya posisi relatif IDR di peringkat #7/155 yang berasal persis dari Tabel 2.</figcaption>
+        </figure>
+
+        <h3 style="margin-top:24px" data-i18n="t2Title">Tabel 2. 10 mata uang dengan pelemahan relatif terbesar (Z tertinggi)</h3>
+        <p class="small muted" style="margin:0 0 10px" data-i18n="t2Note">
+          Catatan koreksi label: pada PDF asli, nama negara untuk <code>INR</code> dan <code>BTN</code> tertukar (keduanya bernilai 2,873633 karena BTN dipatok 1:1 terhadap INR). Tabel ini menggunakan <strong>INR = India</strong> dan <strong>BTN = Bhutan</strong>. Judul tabel asli di paper ("Data 10 Negara Terbaik") diubah agar sesuai konteks statistik pelemahan.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="thCode">Kode</th>
+                <th data-i18n="thCountry">Negara</th>
+                <th>Z-Score</th>
+                <th data-i18n="thStatus">Status (L=2)</th>
+                <th data-i18n="thSource">Sumber</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="tabular">1</td><td>IRR</td><td>Iran</td><td class="tabular">3,889050</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">2</td><td>LYD</td><td>Libya</td><td class="tabular">3,151127</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">3</td><td>NPR</td><td>Nepal</td><td class="tabular">2,888122</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">4</td><td>INR</td><td>India*</td><td class="tabular">2,873633</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">5</td><td>BTN</td><td>Bhutan*</td><td class="tabular">2,873633</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">6</td><td>PHP</td><td>Filipina</td><td class="tabular">2,768033</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr class="is-idr"><td class="tabular">7</td><td>IDR</td><td>Indonesia</td><td class="tabular">2,519270</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">8</td><td>PGK</td><td>Papua Nugini</td><td class="tabular">2,174540</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">9</td><td>MUR</td><td>Mauritius</td><td class="tabular">2,131590</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+              <tr><td class="tabular">10</td><td>HNL</td><td>Honduras</td><td class="tabular">2,045349</td><td><span class="badge badge-alert">◆ &gt; UCL</span></td><td><span class="badge badge-paper">Data paper</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:28px" data-i18n="all155Title">Daftar lengkap 155 mata uang (filter, urutkan, halaman)</h3>
+        <div class="toolbar">
+          <label for="filter-search" class="sr-only">Cari mata uang</label>
+          <input id="filter-search" class="input" type="search" placeholder="Cari kode, negara, atau mata uang..." />
+          <label for="filter-region" class="sr-only">Filter kawasan</label>
+          <select id="filter-region" class="select">
+            <option value="all" data-i18n="optAllReg">Semua kawasan</option>
+            <option value="ASEAN">ASEAN (6)</option>
+            <option value="Southeast Asia">Southeast Asia</option>
+            <option value="East & South Asia">East &amp; South Asia</option>
+            <option value="Europe">Europe</option>
+            <option value="Americas">Americas</option>
+            <option value="Middle East">Middle East</option>
+            <option value="Africa">Africa</option>
+            <option value="Oceania">Oceania</option>
+          </select>
+          <label for="filter-status" class="sr-only">Filter status</label>
+          <select id="filter-status" class="select">
+            <option value="all" data-i18n="optAllStatus">Semua status</option>
+            <option value="ucl" data-i18n="optUcl">Melewati UCL (&gt; L)</option>
+            <option value="in" data-i18n="optIn">Dalam kendali</option>
+            <option value="paper" data-i18n="optPaperOnly">Data paper saja</option>
+          </select>
+          <button type="button" class="ctrl-btn" id="s2-dl-csv" data-i18n="dlCsv">CSV</button>
+          <button type="button" class="ctrl-btn" id="s2-dl-json" data-i18n="dlJson">JSON</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="rank">#</button></th>
+                <th><button type="button" data-sort="code" data-i18n="thCode">Kode</button></th>
+                <th><button type="button" data-sort="country" data-i18n="thCountry">Negara</button></th>
+                <th data-i18n="thRegion">Kawasan</th>
+                <th><button type="button" data-sort="z">Z-Score</button></th>
+                <th data-i18n="thStatus">Status</th>
+                <th data-i18n="thSource">Sumber</th>
+              </tr>
+            </thead>
+            <tbody id="table155-body">
+              <tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Memuat daftar 155 mata uang…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="page-info" class="tabular"></span>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="ctrl-btn" id="page-prev" data-i18n="prev">Sebelumnya</button>
+            <button type="button" class="ctrl-btn" id="page-next" data-i18n="next">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PERKEMBANGAN 2022–2026 ==================== -->
+    <section id="perkembangan" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec5Num">Bagian 5</p>
+        <h2 data-i18n="sec5Title">Perkembangan 2022–2026</h2>
+        <p class="prose" data-i18n="sec5Lead">
+          Rata-rata tahunan pada peta kendali lintas negara (Gambar 3–6 pada paper) menunjukkan pergeseran bertahap posisi IDR dari di bawah garis pusat (2022) hingga menembus batas atas UCL (2025–2026).
+        </p>
+
+        <div class="provenance-note">
+          <span class="badge badge-paper" data-i18n="provPaper">Data paper</span>
+          <span data-i18n="yProv1">Arah posisi kualitatif 2022–2026 dan angka Z 2026 (+2,51927) dikutip dari paper.</span>
+          <span class="badge badge-recon" data-i18n="provRecon">Rekonstruksi</span>
+          <span data-i18n="yProv2">Angka Z tahunan 2022–2025 adalah estimasi ilustratif untuk visualisasi.</span>
+        </div>
+
+        <figure class="figure-box">
+          <div class="figure-head">
+            <div>
+              <p class="figure-title" data-i18n="yFigTitle">Pergeseran posisi skor Z tahunan IDR (2022–2026)</p>
+              <p class="figure-sub" data-i18n="yFigSub">Garis putus-putus merah menunjukkan UCL (L = 2).</p>
+            </div>
+          </div>
+          <div id="yearly-chart" class="chart-canvas" role="img" aria-label="Grafik pergeseran posisi IDR dari bawah CL pada 2022 hingga melewati UCL pada 2025 dan 2026."></div>
+        </figure>
+
+        <div id="yearly-cards" class="grid-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. SENSITIVITAS LEBAR BATAS L ==================== -->
+    <section id="sensitivitas-l" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec6Num">Bagian 6</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
+          <h2 style="margin:0" data-i18n="sec6Title">Sensitivitas lebar batas L</h2>
+          <span class="badge badge-recon" data-i18n="simBadge">Ilustrasi, bukan hasil paper</span>
+        </div>
+        <p class="prose" data-i18n="sec6Lead">
+          Makalah menggunakan L = 2 karena pada data yang distandarisasi (S ≈ 1), nilai L = 3 akan membentuk rentang ±3σ (99,7%) sehingga menyulitkan pendeteksian penyimpangan. Gunakan tombol di bawah untuk melihat bagaimana perubahan L memengaruhi status IDR dan jumlah mata uang yang melewati UCL.
+        </p>
+
+        <div class="toolbar" role="group" aria-label="Pilih nilai L">
+          <button type="button" class="ctrl-btn l-btn" data-l="1.5">L = 1,5</button>
+          <button type="button" class="ctrl-btn l-btn active" data-l="2" aria-pressed="true">L = 2,0 (Paper)</button>
+          <button type="button" class="ctrl-btn l-btn" data-l="2.5">L = 2,5</button>
+          <button type="button" class="ctrl-btn l-btn" data-l="3">L = 3,0</button>
+        </div>
+
+        <div class="kpi-grid" id="sim-kpis"></div>
+        <p class="small muted" id="sim-note" data-i18n="simFootnote">Catatan: Perubahan L ikut memperbarui garis UCL/LCL pada grafik Tahap 1, Tahap 2, histogram, dan tabel 155 mata uang di atas.</p>
+      </div>
+    </section>
+
+    <!-- ==================== 7. KONTEKS MAKRO & PENYEBAB ==================== -->
+    <section id="konteks-makro" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec7Num">Bagian 7</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
+          <h2 style="margin:0" data-i18n="sec7Title">Konteks makro &amp; penyebab</h2>
+          <span class="badge badge-paper" data-i18n="quotedBadge">Dikutip dari paper</span>
+        </div>
+        <p class="prose" data-i18n="sec7Lead">
+          Berikut konteks ekonomi dan respons kebijakan yang dikutip langsung dari Bagian I dan II.2 makalah. Perhatikan bahwa teks paper mencantumkan dua angka nominal puncak Mei 2026 yang sedikit berbeda (Rp 17.800 di abstrak dan Rp 17.600 di pendahuluan).
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 data-i18n="macro1Title">Dinamika USD/IDR 2026 vs krisis 1998</h3>
+            <ul class="small muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px" data-i18n-html="macro1List">
+              <li><strong>Mei 2026 (abstrak):</strong> mencapai Rp 17.800/USD.</li>
+              <li><strong>Mei 2026 (pendahuluan):</strong> menyebut level Rp 17.600/USD.</li>
+              <li><strong>Rentang 52-minggu:</strong> Rp 16.085 – Rp 17.800,5 (+8,0% YoY, ref. [3]).</li>
+              <li><strong>Konteks 1997–1998:</strong> pra-krisis Rp 2.300–2.600/USD; puncak awal 1998 ~Rp 17.000/USD.</li>
+              <li><strong>Nuansa fundamental:</strong> para ekonom yang dikutip paper menegaskan kondisi saat ini berbeda dari 1998 (cadangan devisa lebih kuat, perbankan lebih sehat, instrumen stabilisasi lebih modern).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="macro2Title">Tekanan eksternal &amp; respons Bank Indonesia</h3>
+            <ul class="small muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px" data-i18n-html="macro2List">
+              <li><strong>Suku bunga The Fed:</strong> ekspektasi suku bunga AS bertahan tinggi memperkuat dolar AS.</li>
+              <li><strong>Arus modal keluar:</strong> penjualan obligasi dan saham domestik mendorong permintaan USD.</li>
+              <li><strong>BI-Rate:</strong> dipertahankan pada <strong>4,75%</strong> (Tinjauan Kebijakan Moneter Maret 2026).</li>
+              <li><strong>Intervensi valas:</strong> pasar spot, Non-Deliverable Forward (NDF) luar negeri, dan Domestic NDF (DNDF).</li>
+            </ul>
+          </div>
+        </div>
+
+        <figure class="figure-box" style="margin-top:18px">
+          <div class="figure-head">
+            <div>
+              <p class="figure-title" data-i18n="sdrTitle">Komposisi keranjang IMF SDR (per Agustus 2023)</p>
+              <p class="figure-sub" data-i18n="sdrSub">Data paper (Bagian 2.2) · total bobot = 100,00%.</p>
+            </div>
+          </div>
+          <div id="sdr-chart" class="chart-canvas" role="img" aria-label="Diagram batang bobot keranjang SDR IMF: USD 43,38%, EUR 29,31%, CNY 12,28%, JPY 7,59%, GBP 7,44%."></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 8. KETERBATASAN METODOLOGIS ==================== -->
+    <section id="keterbatasan" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec8Num">Bagian 8</p>
+        <h2 data-i18n="sec8Title">Keterbatasan metodologis</h2>
+        <p class="prose" data-i18n="sec8Lead">
+          Pembacaan hasil X̄ Control Chart pada data nilai tukar perlu mempertimbangkan empat batasan statistik berikut agar interpretasi tetap proporsional.
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 data-i18n="lim1Title">1. Deret bertren mudah menyentuh UCL</h3>
+            <p class="small muted" style="margin:0" data-i18n="lim1Body">Data nilai tukar umumnya tidak stasioner dan mengandung tren. Tanpa pemodelan deret waktu (mis. differencing/ARIMA) terlebih dahulu, titik akhir pada deret yang terus naik secara alami cenderung mendekati atau melampaui batas UCL.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="lim2Title">2. Skor Z relatif terhadap riwayat sendiri</h3>
+            <p class="small muted" style="margin:0" data-i18n="lim2Body">Standarisasi per mata uang menghilangkan skala nominal dan juga volatilitas historis absolut. Mata uang yang biasanya sangat stabil bisa tampak ekstrem meski perubahan persentasenya lebih kecil dibanding negara lain.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="lim3Title">3. Faktor domestik vs eksternal belum dipisah</h3>
+            <p class="small muted" style="margin:0" data-i18n="lim3Body">Peta kendali mendeteksi adanya penyimpangan, tetapi tidak mengidentifikasi atau mengkuantifikasi porsi penyebab domestik dibandingkan guncangan global (kebijakan The Fed, arus modal, geopolitik).</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="lim4Title">4. Tahap 1 menyerupai I-Chart</h3>
+            <p class="small muted" style="margin:0" data-i18n="lim4Body">Tahap 1 memplot satu observasi akhir bulan per titik waktu (bukan rata-rata subgrup). Secara teknis SPC, grafik ini lebih dekat dengan Individual Control Chart (I-Chart) dibanding X̄ chart subgrup klasik.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. MAKALAH & DATA ==================== -->
+    <section id="makalah" class="section">
+      <div class="container">
+        <p class="section-num" data-i18n="sec9Num">Bagian 9</p>
+        <h2 data-i18n="sec9Title">Makalah, kutipan &amp; unduh data</h2>
+        <p class="prose">
+          <strong>Analisis Performa Rupiah Terhadap Mata Uang Global Menggunakan X̄ Control Chart</strong><br />
+          <span class="muted small">Seminar Nasional Statistika Aktuaria V (2026) · ISSN Cetak 2087-2590 · ISSN Online 2599-2546 · Departemen Statistika FMIPA, Universitas Padjadjaran</span>
+          <!-- TODO: verify BIAStatistics Special Issue Vol. 6 No. 2 pp. 63-70 against final published journal PDF; attached PDF header lists SNSA V (2026) proceedings only. -->
+        </p>
+
+        <div class="toolbar">
+          <a href="https://biastatistics.statistics.unpad.ac.id/?journal=biastatistics-special-issue&page=article&op=view&path%5B%5D=365" target="_blank" rel="noopener noreferrer" class="ctrl-btn" data-i18n="openJournal">Buka halaman jurnal ↗</a>
+          <a href="data/stage1_idr.json" download class="ctrl-btn">stage1_idr.json</a>
+          <a href="data/stage2_155.json" download class="ctrl-btn">stage2_155.json</a>
+          <a href="data/yearly_2022_2026.json" download class="ctrl-btn">yearly_2022_2026.json</a>
+          <a href="data/meta.json" download class="ctrl-btn">meta.json</a>
+        </div>
+
+        <h3 style="margin-top:20px" data-i18n="authorsTitle">Penulis (17 · Universitas Padjadjaran)</h3>
+        <div class="authors-list" id="authors-list">
+          <span class="author-pill">Yuyun Hidayat*</span>
+          <span class="author-pill">Rayyan Ilyas Fadani</span>
+          <span class="author-pill">Gregorius Adiyatma Pradana</span>
+          <span class="author-pill">Febrianggi Caesar Immanuel</span>
+          <span class="author-pill is-me">Muhamad Fadhli Alfarizi</span>
+          <span class="author-pill">Gisyaila Fitria</span>
+          <span class="author-pill">Naura Jasmine Doelah</span>
+          <span class="author-pill">Arini Sabila Haq</span>
+          <span class="author-pill">Nur Tiara Azizah Anwar</span>
+          <span class="author-pill">Siti Qanita Nailah</span>
+          <span class="author-pill">Navira Amalia</span>
+          <span class="author-pill">Fathia Salwadifina</span>
+          <span class="author-pill">Nurul Syfa Mauludina</span>
+          <span class="author-pill">Mutiara Faza Artha Manggala</span>
+          <span class="author-pill">Bilbina Sya'bania Ghazy</span>
+          <span class="author-pill">Rovita Dwi Pratiwi</span>
+          <span class="author-pill">Kevin Pranandika Saputra Sejati</span>
+        </div>
+        <p class="small muted">Korespondensi: yuyun.hidayat@unpad.ac.id · Website prosiding: <a href="http://prosiding.snsa.statistics.unpad.ac.id" target="_blank" rel="noopener noreferrer">prosiding.snsa.statistics.unpad.ac.id</a></p>
+
+        <h3 style="margin-top:24px" data-i18n="citeTitle">Kutip makalah ini</h3>
+        <div class="toolbar" style="margin:8px 0">
+          <button type="button" class="ctrl-btn active" id="cite-apa-btn" aria-pressed="true">APA</button>
+          <button type="button" class="ctrl-btn" id="cite-bib-btn" aria-pressed="false">BibTeX</button>
+          <button type="button" class="ctrl-btn" id="cite-copy-btn" data-i18n="copyCite">Salin kutipan</button>
+          <span id="cite-status" class="small muted" aria-live="polite"></span>
+        </div>
+        <pre id="cite-output" class="cite-box"></pre>
+
+        <h3 style="margin-top:24px" data-i18n="refsTitle">Daftar pustaka (verbatim dari makalah [1]–[11])</h3>
+        <ol class="ref-list" id="refs-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-rule"></div>
+      <p style="margin:0 0 6px" data-i18n="footer1"><strong>Rupiah. Observatory</strong> — penyajian data-jurnal statis untuk makalah SNSA V (2026). Nilai eksak paper dan nilai rekonstruksi selalu ditandai terpisah.</p>
+      <p style="margin:0" class="small">Kode sumber: <a href="https://github.com/Muhamad-Fadhli-Alfarizi/rupiah-sdr-observatory" target="_blank" rel="noopener noreferrer">github.com/Muhamad-Fadhli-Alfarizi/rupiah-sdr-observatory</a> · Lisensi MIT © 2026 Muhamad Fadhli Alfarizi</p>
+    </div>
+  </footer>
+
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip"></div>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
