@@ -188,19 +188,23 @@ const AURA_ORBS = [
   makeAuraSprite('#FFE4DF', 'rgba(255, 122, 108, 0.78)')
 ];
 
+const IS_EMBEDDED = (() => {
+  try { return window.self !== window.top; } catch (_) { return true; }
+})();
 const IS_MOBILE = window.matchMedia?.('(max-width: 768px)').matches || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
 const LOW_TIER =
   IS_MOBILE ||
+  IS_EMBEDDED ||
   (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
   (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) ||
   (navigator.connection?.saveData === true);
 
-const GLOBE_DPR_CAP = LOW_TIER ? 1.0 : 1.15;
-const AURA_DPR_CAP = LOW_TIER ? 0.55 : 0.7;
-const AURA_COUNT = LOW_TIER ? 28 : 48;
-const CORONA_COUNT = LOW_TIER ? 8 : 14;
-const OCEAN_LIMIT = LOW_TIER ? 24 : 42;
-const ORBIT_LIMIT = LOW_TIER ? 10 : 14;
+const GLOBE_DPR_CAP = IS_EMBEDDED ? 1.0 : LOW_TIER ? 1.0 : 1.15;
+const AURA_DPR_CAP = IS_EMBEDDED ? 0.65 : LOW_TIER ? 0.55 : 0.7;
+const AURA_COUNT = IS_EMBEDDED ? 16 : LOW_TIER ? 28 : 48;
+const CORONA_COUNT = IS_EMBEDDED ? 6 : LOW_TIER ? 8 : 14;
+const OCEAN_LIMIT = IS_EMBEDDED ? 18 : LOW_TIER ? 24 : 42;
+const ORBIT_LIMIT = IS_EMBEDDED ? 8 : LOW_TIER ? 10 : 14;
 const IDLE_FRAME_MS = LOW_TIER ? 66 : 50;
 const ACTIVE_FRAME_MS = LOW_TIER ? 24 : 16;
 
@@ -309,6 +313,8 @@ export class RupiahGlobe {
       ? Array.from({ length: AURA_COUNT }, (_, i) => createAuraParticle(i, true))
       : [];
     this._reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+    this.autoSpin = !IS_EMBEDDED && !this._reducedMotion;
+    this.externalVisible = true;
     this._auraStaticDrawn = false;
     if (this.scaleTarget) this.scaleTarget.style.setProperty('--globe-scale', '1');
 
@@ -369,6 +375,7 @@ export class RupiahGlobe {
         this.features = feats;
         this._rebuildFillBuckets();
         this.renderFrame();
+        this._renderAura(0);
       }
     });
 
@@ -573,12 +580,27 @@ export class RupiahGlobe {
       }
     };
 
+    this._onMessage = (ev) => {
+      const d = ev.data;
+      if (!d || d.type !== 'portfolio-embed-visibility') return;
+      this.externalVisible = Boolean(d.visible);
+      if (this.externalVisible && this.isVisible && !document.hidden) {
+        this.renderFrame();
+        this._renderAura(0);
+        this._ensureLoop();
+      } else if (!this.externalVisible && this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    };
+
     this.canvas.addEventListener('pointerdown', this._onPointerDown);
     this.canvas.addEventListener('pointermove', this._onPointerMove);
     window.addEventListener('pointerup', this._onPointerUp);
     this.canvas.addEventListener('pointerleave', this._onPointerLeave);
     this.canvas.addEventListener('wheel', this._onWheel, { passive: false });
     document.addEventListener('visibilitychange', this._onVisibility);
+    window.addEventListener('message', this._onMessage);
     if (this.auraCanvas) {
       window.addEventListener('resize', this._onAuraLayout, { passive: true });
       window.addEventListener('scroll', this._onAuraLayout, { passive: true });
@@ -603,7 +625,7 @@ export class RupiahGlobe {
   }
 
   _ensureLoop() {
-    if (!this.rafId && !this.destroyed && this.isVisible && !document.hidden) {
+    if (!this.rafId && !this.destroyed && this.isVisible && !document.hidden && this.externalVisible) {
       this.lastTs = performance.now();
       this.rafId = requestAnimationFrame((t) => this._loop(t));
     }
@@ -840,7 +862,7 @@ export class RupiahGlobe {
   }
 
   _loop(ts) {
-    if (this.destroyed || document.hidden || !this.isVisible) {
+    if (this.destroyed || document.hidden || !this.isVisible || !this.externalVisible) {
       this.rafId = null;
       return;
     }
@@ -891,7 +913,7 @@ export class RupiahGlobe {
         this.camLat = Math.max(-72, Math.min(72, this.camLat + this.velLat));
         this.velLon *= 0.9;
         this.velLat *= 0.9;
-      } else if (this.idleTimer <= 0) {
+      } else if (this.autoSpin && this.idleTimer <= 0) {
         this.camLon = normalizeLon(this.camLon + dt * 3.4);
       }
     }
@@ -903,7 +925,12 @@ export class RupiahGlobe {
     if (!this.isDragging && (!active || (this._auraSkip = !this._auraSkip))) {
       this._renderAura(active ? dt * 2 : dt);
     }
-    this.rafId = requestAnimationFrame((t) => this._loop(t));
+    const moving = this.autoSpin || active;
+    if (moving || !IS_EMBEDDED) {
+      this.rafId = requestAnimationFrame((t) => this._loop(t));
+    } else {
+      this.rafId = null;
+    }
   }
 
   renderFrame() {
@@ -1260,6 +1287,7 @@ export class RupiahGlobe {
     this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
     this.canvas.removeEventListener('wheel', this._onWheel);
     document.removeEventListener('visibilitychange', this._onVisibility);
+    window.removeEventListener('message', this._onMessage);
     if (this.auraCanvas) {
       window.removeEventListener('resize', this._onAuraLayout);
       window.removeEventListener('scroll', this._onAuraLayout);

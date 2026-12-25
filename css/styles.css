@@ -2663,3 +2663,197 @@ tbody tr.is-idr {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============ Mobile Anti-Overlap & Embedded Performance Polish ============ */
+html.is-embedded .search-box,
+html.is-embedded .callout-pill,
+html.is-embedded .layer-pill,
+html.is-embedded .detail-popover,
+html.is-embedded .globe-status-chip {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (max-width: 768px) {
+  .search-box,
+  .callout-pill,
+  .layer-pill,
+  .detail-popover,
+  .globe-status-chip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .alert-pill {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+    line-height: 1.3;
+  }
+  .card-head {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .card-head > * {
+    min-width: 0;
+  }
+  .globe-hero {
+    overflow: hidden;
+  }
+  .globe-expanded-layout {
+    min-height: 0;
+    gap: 12px;
+  }
+  .globe-expanded-stage {
+    min-height: 280px;
+  }
+  .globe-expanded-stage .globe-collar-wrap {
+    width: min(78vw, 285px);
+  }
+  .subview-card,
+  .paper-block,
+  .year-card,
+  .stat-box,
+  .mix-card,
+  .traj-card,
+  .site-card,
+  .regime-card,
+  .findings-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .formula-box {
+    overflow-x: auto;
+    max-width: 100%;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    gap: 6px;
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .brand-wordmark {
+    font-size: 14px;
+  }
+  .lang-switch {
+    height: 28px;
+  }
+  .lang-switch button {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+  .search-box {
+    height: 34px;
+    padding: 0 10px;
+  }
+  .search-box input {
+    font-size: 13px;
+  }
+  .l-toggle-pill {
+    height: 30px;
+    font-size: 10.5px;
+    padding: 0 8px;
+  }
+  .venue-pill {
+    height: 30px;
+  }
+  .globe-collar-wrap {
+    width: min(74vw, 260px);
+  }
+  .globe-aura-canvas {
+    width: min(92vw, 310px);
+  }
+  .layer-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .layer-pill {
+    padding: 7px 8px;
+    font-size: 10.5px;
+    min-height: 34px;
+  }
+  .radial-mix-body {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-height: 0;
+  }
+  .radial-svg-wrap {
+    width: 114px;
+    height: 114px;
+  }
+  .radial-legend {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .kpi-2x2 {
+    gap: 7px;
+  }
+  .kpi-tile {
+    padding: 9px;
+    min-height: 80px;
+  }
+  .kpi-val {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+  .pen-matrix {
+    gap: 3px;
+  }
+  .pen-dot {
+    font-size: 6.5px;
+  }
+  .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .stat-box {
+    padding: 9px 10px;
+  }
+  .stat-box strong {
+    font-size: 15px;
+  }
+  .year-card {
+    padding: 10px;
+  }
+  .nav-item {
+    height: 42px;
+    padding: 3px 1px;
+  }
+  .nav-item::after {
+    font-size: 8.5px;
+    letter-spacing: -0.01em;
+  }
+}
+
+html.is-embedded .ocean-backdrop {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  html.is-embedded .app-shell {
+    padding: 7px 8px 66px;
+    gap: 8px;
+  }
+  html.is-embedded .nav-rail {
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 4px;
+    border-radius: 16px;
+  }
+  html.is-embedded .globe-collar-wrap {
+    width: min(68vw, 235px);
+  }
+}
