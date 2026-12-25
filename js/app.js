@@ -670,8 +670,9 @@ function togglePlay() {
 
 /* ---------- Bootstrap ---------- */
 function init() {
-  // Mount Overview Globe immediately
+  // Mount Overview Globe immediately (with radiating 3D particle aura canvas)
   overviewGlobe = new RupiahGlobe($('#overview-globe-mount'), {
+    auraCanvas: $('#globe-aura-canvas'),
     layer: state.layer,
     year: state.year,
     L: state.L,

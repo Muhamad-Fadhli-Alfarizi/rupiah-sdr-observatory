@@ -165,6 +165,65 @@ const ORB_GOLD = makeOrbSprite('#FFF3D1', 'rgba(234, 182, 102, 0.58)');
 const ORB_CORAL = makeOrbSprite('#FFE1DC', 'rgba(255, 116, 102, 0.56)');
 const ORBS = [ORB_CYAN, ORB_GOLD, ORB_CORAL];
 
+/** Sharper pinpoint sprites for radiating 3D globe aura particles */
+function makeAuraSprite(coreHex, midRgba) {
+  const s = 24;
+  const c = document.createElement('canvas');
+  c.width = s;
+  c.height = s;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(s / 2, s / 2, 0.4, s / 2, s / 2, s / 2);
+  grad.addColorStop(0, coreHex);
+  grad.addColorStop(0.22, midRgba);
+  grad.addColorStop(0.55, midRgba.replace(/[\d.]+\)$/, '0.14)'));
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, s, s);
+  return c;
+}
+
+const AURA_ORBS = [
+  makeAuraSprite('#F0FDFF', 'rgba(110, 228, 255, 0.82)'),
+  makeAuraSprite('#FFF7DD', 'rgba(238, 190, 112, 0.78)'),
+  makeAuraSprite('#FFE4DF', 'rgba(255, 122, 108, 0.78)')
+];
+
+const AURA_COUNT = 136;
+const CORONA_COUNT = 30;
+
+function createAuraParticle(i, randomLife = false) {
+  const s1 = Math.sin(i * 19.31 + 0.7) * 43758.5453;
+  const s2 = Math.sin(i * 47.73 + 2.1) * 29481.41;
+  const s3 = Math.sin(i * 83.17 + 1.3) * 15731.3;
+  const r1 = s1 - Math.floor(s1);
+  const r2 = s2 - Math.floor(s2);
+  const r3 = s3 - Math.floor(s3);
+  return {
+    angle: (i / AURA_COUNT) * Math.PI * 2 + (r1 - 0.5) * 0.25,
+    life: randomLife ? r2 : 0,
+    rate: 0.16 + r3 * 0.24,
+    distFactor: 0.58 + r1 * 1.42,
+    swirl: (i % 2 === 0 ? 1 : -1) * (0.06 + r2 * 0.16),
+    size: 6 + r3 * 10,
+    tone: i % 8 === 0 ? 1 : i % 11 === 0 ? 2 : 0,
+    baseAlpha: 0.54 + r2 * 0.42
+  };
+}
+
+const CORONA_PARTICLES = Array.from({ length: CORONA_COUNT }, (_, i) => {
+  const s1 = Math.sin(i * 31.7 + 4.2) * 19453.12;
+  const r1 = s1 - Math.floor(s1);
+  return {
+    angle0: (i / CORONA_COUNT) * Math.PI * 2 + r1 * 0.22,
+    speed: (i % 2 === 0 ? 1 : -1) * (0.055 + r1 * 0.065),
+    radiusOffset: 1.03 + (i % 5) * 0.035,
+    pulseRate: 1.1 + r1 * 1.4,
+    pulsePhase: r1 * Math.PI * 2,
+    size: 7 + (i % 4) * 3.0,
+    tone: i % 4 === 0 ? 1 : 0
+  };
+});
+
 let sharedAtlasPromise = null;
 function loadScriptOnce(src) {
   return new Promise((resolve, reject) => {
@@ -212,6 +271,20 @@ function loadWorldFeatures() {
 export class RupiahGlobe {
   constructor(container, opts = {}) {
     this.container = container;
+    this.auraCanvas = opts.auraCanvas || null;
+    this.auraCtx = this.auraCanvas ? this.auraCanvas.getContext('2d', { alpha: true }) : null;
+    this._auraDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    this._auraW = 0;
+    this._auraH = 0;
+    this._auraCx = 0;
+    this._auraCy = 0;
+    this._auraGlobeR = 0;
+    this._auraParticles = this.auraCanvas
+      ? Array.from({ length: AURA_COUNT }, (_, i) => createAuraParticle(i, true))
+      : [];
+    this._reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+    this._auraStaticDrawn = false;
+
     this.onSelect = opts.onSelectCurrency || (() => {});
     this.onHover = opts.onHoverCurrency || (() => {});
 
@@ -444,7 +517,22 @@ export class RupiahGlobe {
     };
 
     this._onVisibility = () => {
-      if (!document.hidden && this.isVisible) this._ensureLoop();
+      if (!document.hidden && this.isVisible) {
+        this._syncAuraMetrics();
+        this._ensureLoop();
+      }
+    };
+
+    this._onAuraLayout = () => {
+      if (this.auraCanvas && !this.destroyed) {
+        if (this._auraRafPending) return;
+        this._auraRafPending = true;
+        requestAnimationFrame(() => {
+          this._auraRafPending = false;
+          this._resizeAuraCanvas();
+          this._syncAuraMetrics();
+        });
+      }
     };
 
     this.canvas.addEventListener('pointerdown', this._onPointerDown);
@@ -453,6 +541,10 @@ export class RupiahGlobe {
     this.canvas.addEventListener('pointerleave', this._onPointerLeave);
     this.canvas.addEventListener('wheel', this._onWheel, { passive: false });
     document.addEventListener('visibilitychange', this._onVisibility);
+    if (this.auraCanvas) {
+      window.addEventListener('resize', this._onAuraLayout, { passive: true });
+      window.addEventListener('scroll', this._onAuraLayout, { passive: true });
+    }
 
     this._ro = new ResizeObserver(() => this.resize());
     this._ro.observe(this.container);
@@ -460,7 +552,12 @@ export class RupiahGlobe {
     this._io = new IntersectionObserver(
       (entries) => {
         this.isVisible = entries.some((en) => en.isIntersecting);
-        if (this.isVisible) this._ensureLoop();
+        if (this.isVisible) {
+          this._syncAuraMetrics();
+          this._ensureLoop();
+        } else {
+          this._clearAuraCanvas();
+        }
       },
       { threshold: 0.05 }
     );
@@ -491,20 +588,117 @@ export class RupiahGlobe {
     return bestCode;
   }
 
+  _resizeAuraCanvas() {
+    if (!this.auraCanvas) return;
+    const rect = this.auraCanvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (w === this._auraW && h === this._auraH) return;
+    this._auraW = w;
+    this._auraH = h;
+    this._auraDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    this.auraCanvas.width = Math.round(w * this._auraDpr);
+    this.auraCanvas.height = Math.round(h * this._auraDpr);
+    this._auraStaticDrawn = false;
+  }
+
+  _syncAuraMetrics() {
+    if (!this.auraCanvas) return;
+    this._resizeAuraCanvas();
+    const gRect = this.container.getBoundingClientRect();
+    const aRect = this.auraCanvas.getBoundingClientRect();
+    if (gRect.width < 10 || gRect.height < 10) return;
+    this._auraCx = gRect.left - aRect.left + gRect.width * 0.5;
+    this._auraCy = gRect.top - aRect.top + gRect.height * 0.5;
+    // Match outer metallic collar rim slightly outside the inner canvas
+    this._auraGlobeR = Math.min(gRect.width, gRect.height) * 0.54;
+  }
+
+  _clearAuraCanvas() {
+    if (!this.auraCtx || !this._auraW || !this._auraH) return;
+    this.auraCtx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
+    this.auraCtx.clearRect(0, 0, this._auraW, this._auraH);
+  }
+
+  _renderAura(dt) {
+    if (!this.auraCtx || !this.isVisible || this._auraGlobeR < 20) return;
+    if (this._reducedMotion && this._auraStaticDrawn) return;
+
+    const ctx = this.auraCtx;
+    const cx = this._auraCx;
+    const cy = this._auraCy;
+    const gr = this._auraGlobeR;
+    const idrBreach = (CURRENCY_BY_CODE.IDR?.yearly[this.state.year] ?? 2.52) > this.state.L;
+
+    ctx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
+    ctx.clearRect(0, 0, this._auraW, this._auraH);
+
+    // 1. Corona rim embers orbiting right outside the 3D globe ring
+    for (let i = 0; i < CORONA_PARTICLES.length; i++) {
+      const c = CORONA_PARTICLES[i];
+      const ang = c.angle0 + this.phase * c.speed;
+      const rr = gr * c.radiusOffset + Math.sin(this.phase * c.pulseRate + c.pulsePhase) * 4;
+      const px = cx + Math.cos(ang) * rr;
+      const py = cy + Math.sin(ang) * rr;
+      const alpha = 0.34 + 0.46 * (0.5 + 0.5 * Math.sin(this.phase * c.pulseRate + c.pulsePhase));
+      const sz = c.size;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(AURA_ORBS[c.tone], px - sz / 2, py - sz / 2, sz, sz);
+    }
+
+    // 2. Radiating aura particles flowing outward from the 3D globe rim
+    const advance = this._reducedMotion ? 0 : dt;
+    for (let i = 0; i < this._auraParticles.length; i++) {
+      const p = this._auraParticles[i];
+      if (advance > 0) {
+        p.life += advance * p.rate;
+        if (p.life >= 1) {
+          p.life -= 1;
+          // Gently randomize respawn angle so the stream feels organic
+          p.angle = (p.angle + 0.6180339887 * Math.PI * 2) % (Math.PI * 2);
+        }
+      }
+
+      const easeOut = 1 - Math.pow(1 - p.life, 1.55);
+      const dist = gr * 0.96 + easeOut * gr * p.distFactor;
+      const ang = p.angle + p.swirl * p.life;
+      const px = cx + Math.cos(ang) * dist;
+      const py = cy + Math.sin(ang) * dist;
+
+      // Skip off-screen particles for free perf
+      if (px < -20 || px > this._auraW + 20 || py < -20 || py > this._auraH + 20) continue;
+
+      const fade = Math.sin(p.life * Math.PI);
+      const alpha = fade * Math.sqrt(fade) * p.baseAlpha;
+      if (alpha < 0.02) continue;
+
+      const sz = p.size * (0.65 + (1 - p.life) * 0.45);
+      const spriteIdx = p.tone === 2 && !idrBreach ? 0 : p.tone;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(AURA_ORBS[spriteIdx], px - sz / 2, py - sz / 2, sz, sz);
+    }
+
+    ctx.globalAlpha = 1;
+    if (this._reducedMotion) this._auraStaticDrawn = true;
+  }
+
   resize() {
     const rect = this.container.getBoundingClientRect();
     const w = Math.max(160, Math.round(rect.width));
     const h = Math.max(160, Math.round(rect.height));
-    if (w === this.width && h === this.height && this._oceanCache.width > 0) return;
-    this.width = w;
-    this.height = h;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    this.canvas.width = Math.round(w * this.dpr);
-    this.canvas.height = Math.round(h * this.dpr);
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
-    this._buildStaticCaches();
-    this.renderFrame();
+    if (w !== this.width || h !== this.height || this._oceanCache.width === 0) {
+      this.width = w;
+      this.height = h;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      this.canvas.width = Math.round(w * this.dpr);
+      this.canvas.height = Math.round(h * this.dpr);
+      this.canvas.style.width = `${w}px`;
+      this.canvas.style.height = `${h}px`;
+      this._buildStaticCaches();
+      this.renderFrame();
+    }
+    this._syncAuraMetrics();
+    this._renderAura(0);
   }
 
   setState(partial) {
@@ -590,6 +784,7 @@ export class RupiahGlobe {
     }
 
     this.renderFrame();
+    this._renderAura(dt);
     this.rafId = requestAnimationFrame((t) => this._loop(t));
   }
 
@@ -850,6 +1045,11 @@ export class RupiahGlobe {
     this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
     this.canvas.removeEventListener('wheel', this._onWheel);
     document.removeEventListener('visibilitychange', this._onVisibility);
+    if (this.auraCanvas) {
+      window.removeEventListener('resize', this._onAuraLayout);
+      window.removeEventListener('scroll', this._onAuraLayout);
+      this._clearAuraCanvas();
+    }
     this._ro?.disconnect();
     this._io?.disconnect();
     this.canvas.remove();
