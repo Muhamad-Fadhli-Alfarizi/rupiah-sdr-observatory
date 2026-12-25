@@ -22,6 +22,9 @@ const TOPO_URL = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojs
 const ATLAS_URL_50M = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json';
 const ATLAS_URL_110M = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
 
+const IS_EMBEDDED = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+const PREFERS_REDUCED_MOTION = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
 let sharedAtlasPromise = null;
 
 function loadScriptOnce(src) {
@@ -50,9 +53,11 @@ function loadWorldFeatures() {
   if (sharedAtlasPromise) return sharedAtlasPromise;
   sharedAtlasPromise = (async () => {
     await loadScriptOnce(TOPO_URL);
-    let resp = await fetch(ATLAS_URL_50M).catch(() => null);
+    const primaryAtlas = IS_EMBEDDED ? ATLAS_URL_110M : ATLAS_URL_50M;
+    const fallbackAtlas = IS_EMBEDDED ? ATLAS_URL_50M : ATLAS_URL_110M;
+    let resp = await fetch(primaryAtlas).catch(() => null);
     if (!resp || !resp.ok) {
-      resp = await fetch(ATLAS_URL_110M);
+      resp = await fetch(fallbackAtlas);
     }
     if (!resp.ok) throw new Error(`Atlas HTTP ${resp.status}`);
     const topo = await resp.json();
@@ -176,6 +181,9 @@ export class RupiahGlobe {
     this.zoom = 1.0;
     this.targetZoom = 1.0;
 
+    this.isEmbedded = IS_EMBEDDED;
+    this.autoSpin = !PREFERS_REDUCED_MOTION && !IS_EMBEDDED;
+
     this.isDragging = false;
     this.dragMoved = false;
     this.lastX = 0;
@@ -194,7 +202,7 @@ export class RupiahGlobe {
     this.ctx = this.canvas.getContext('2d');
     this.container.appendChild(this.canvas);
 
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = this.isEmbedded ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     this.width = 320;
     this.height = 320;
 
@@ -209,7 +217,15 @@ export class RupiahGlobe {
     });
 
     this.lastTs = performance.now();
-    this._loop(this.lastTs);
+    if (this.autoSpin) {
+      this._ensureLoop();
+    }
+  }
+
+  _ensureLoop() {
+    if (this.rafId || this.destroyed || document.hidden || !this.isVisible) return;
+    this.lastTs = performance.now();
+    this.rafId = requestAnimationFrame((t) => this._loop(t));
   }
 
   _bindEvents() {
@@ -223,6 +239,7 @@ export class RupiahGlobe {
       this.velLat = 0;
       this.velLon = 0;
       this.canvas.setPointerCapture?.(e.pointerId);
+      this._ensureLoop();
     };
 
     this._onPointerMove = (e) => {
@@ -243,6 +260,7 @@ export class RupiahGlobe {
         this.velLat = dy * sens * 0.7;
         this.idleTimer = 3.2;
         this.onHover(null, e.clientX, e.clientY);
+        this._ensureLoop();
         return;
       }
 
@@ -250,6 +268,7 @@ export class RupiahGlobe {
       if (hit !== this.hoverCode) {
         this.hoverCode = hit;
         this.canvas.style.cursor = hit ? 'pointer' : 'grab';
+        if (!this.rafId) this.renderFrame();
       }
       this.onHover(hit ? CURRENCY_BY_CODE[hit] : null, e.clientX, e.clientY);
     };
@@ -269,7 +288,10 @@ export class RupiahGlobe {
     };
 
     this._onPointerLeave = () => {
-      this.hoverCode = null;
+      if (this.hoverCode !== null) {
+        this.hoverCode = null;
+        if (!this.rafId) this.renderFrame();
+      }
       this.onHover(null, 0, 0);
     };
 
@@ -280,9 +302,8 @@ export class RupiahGlobe {
     };
 
     this._onVisibility = () => {
-      if (!document.hidden && this.isVisible && !this.rafId && !this.destroyed) {
-        this.lastTs = performance.now();
-        this._loop(this.lastTs);
+      if (!document.hidden && this.isVisible && (this.autoSpin || this.isDragging || this.targetLat !== null)) {
+        this._ensureLoop();
       }
     };
 
@@ -299,9 +320,8 @@ export class RupiahGlobe {
     this._io = new IntersectionObserver(
       (entries) => {
         this.isVisible = entries.some((en) => en.isIntersecting);
-        if (this.isVisible && !this.rafId && !this.destroyed && !document.hidden) {
-          this.lastTs = performance.now();
-          this._loop(this.lastTs);
+        if (this.isVisible && (this.autoSpin || this.isDragging || this.targetLat !== null)) {
+          this._ensureLoop();
         }
       },
       { threshold: 0.05 }
@@ -329,7 +349,7 @@ export class RupiahGlobe {
     const h = Math.max(180, Math.round(rect.height));
     this.width = w;
     this.height = h;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = this.isEmbedded ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = w * this.dpr;
     this.canvas.height = h * this.dpr;
     this.canvas.style.width = `${w}px`;
@@ -357,6 +377,7 @@ export class RupiahGlobe {
     this.targetLat = Math.max(-68, Math.min(68, lat));
     this.targetLon = normalizeLon(lon);
     this.idleTimer = 5.0;
+    this._ensureLoop();
   }
 
   resetView() {
@@ -367,6 +388,7 @@ export class RupiahGlobe {
   setZoom(val) {
     this.targetZoom = Math.max(0.88, Math.min(1.65, val));
     this.idleTimer = 3.0;
+    this._ensureLoop();
   }
 
   _loop(ts) {
@@ -399,14 +421,25 @@ export class RupiahGlobe {
         this.camLat = Math.max(-72, Math.min(72, this.camLat + this.velLat));
         this.velLon *= 0.9;
         this.velLat *= 0.9;
-      } else if (this.idleTimer <= 0) {
-        // Calm gentle auto-rotation matching Fjora living feel
+      } else if (this.autoSpin && this.idleTimer <= 0) {
+        // Calm gentle auto-rotation matching Fjora living feel (standalone mode only)
         this.camLon = normalizeLon(this.camLon + dt * 4.2);
       }
     }
 
     this.renderFrame();
-    this.rafId = requestAnimationFrame((t) => this._loop(t));
+
+    const zoomMoving = Math.abs(this.targetZoom - this.zoom) > 0.002;
+    const flyMoving = this.targetLat !== null && this.targetLon !== null && !this.isDragging;
+    const velMoving = !this.isDragging && Math.hypot(this.velLon, this.velLat) > 0.01;
+    if (this.autoSpin || this.isDragging || zoomMoving || flyMoving || velMoving) {
+      this.rafId = requestAnimationFrame((t) => this._loop(t));
+    } else {
+      this.zoom = this.targetZoom;
+      this.velLon = 0;
+      this.velLat = 0;
+      this.rafId = null;
+    }
   }
 
   _polygonFill(code) {
