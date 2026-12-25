@@ -57,7 +57,7 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
     ].filter((x) => x.count > 0 || x.label.startsWith('Out'));
   }
 
-  const size = 122;
+  const size = 144;
   const cx = size / 2;
   const cy = size / 2;
   const svg = el('svg', { viewBox: `0 0 ${size} ${size}`, width: '100%', height: '100%' });
@@ -67,17 +67,17 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
     el('circle', {
       cx,
       cy,
-      r: 55,
+      r: 65,
       fill: 'none',
-      stroke: 'rgba(140, 224, 250, 0.08)',
+      stroke: 'rgba(140, 224, 250, 0.1)',
       'stroke-width': 1
     })
   );
 
   // Draw up to 4 concentric arcs cleanly spaced with generous center room
   const ringItems = items.slice(0, 4);
-  const startR = 52;
-  const stepR = 6.2;
+  const startR = 60;
+  const stepR = 7.4;
   ringItems.forEach((it, idx) => {
     const r = startR - idx * stepR;
     const circ = 2 * Math.PI * r;
@@ -91,8 +91,8 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
         cy,
         r,
         fill: 'none',
-        stroke: 'rgba(255, 255, 255, 0.07)',
-        'stroke-width': 4.2,
+        stroke: 'rgba(255, 255, 255, 0.08)',
+        'stroke-width': 5.2,
         'stroke-linecap': 'round',
         'stroke-dasharray': `${trackLen} ${circ}`,
         transform: `rotate(130 ${cx} ${cy})`
@@ -106,7 +106,7 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
       r,
       fill: 'none',
       stroke: it.color,
-      'stroke-width': 4.2,
+      'stroke-width': 5.2,
       'stroke-linecap': 'round',
       'stroke-dasharray': `${valLen} ${circ}`,
       transform: `rotate(130 ${cx} ${cy})`,
@@ -121,7 +121,7 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
       y: cy - 2,
       'text-anchor': 'middle',
       fill: '#F4FBFF',
-      'font-size': 14.5,
+      'font-size': 18,
       'font-weight': 800,
       'font-family': 'Inter, sans-serif'
     }, centerBig)
@@ -129,10 +129,10 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
   svg.appendChild(
     el('text', {
       x: cx,
-      y: cy + 9.5,
+      y: cy + 12,
       'text-anchor': 'middle',
       fill: '#93B0C2',
-      'font-size': 6.3,
+      'font-size': 7.4,
       'font-weight': 700,
       'letter-spacing': '0.07em'
     }, centerSmall)
@@ -159,8 +159,8 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
  * 2. Glowing Capsule Bar Chart (Fjora "Harvest Plan" twin)
  */
 export function renderCapsuleTrajectory(container, mode, state, onSelect) {
-  const w = Math.max(280, Math.round(container.clientWidth || 380));
-  const h = 132;
+  const w = Math.max(280, Math.round(container.clientWidth || 420));
+  const h = Math.max(146, Math.min(220, Math.round(container.clientHeight || 168)));
   const padL = 34;
   const padR = 12;
   const padT = 26;
@@ -382,29 +382,31 @@ export function renderCapsuleTrajectory(container, mode, state, onSelect) {
  * 3. Sparkline Area Mini-Chart for 2×2 Study Overview KPI tiles
  */
 export function renderMiniSparkline(container, values, color = '#6BE0FF') {
-  const w = 110;
-  const h = 30;
+  const w = 130;
+  const h = 38;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
   const pts = values.map((v, i) => {
-    const x = (i / (values.length - 1)) * w;
-    const y = h - 3 - ((v - min) / span) * (h - 7);
+    const x = 2 + (i / (values.length - 1)) * (w - 8);
+    const y = h - 4 - ((v - min) / span) * (h - 9);
     return [x, y];
   });
   const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-  const areaD = `${lineD} L${w},${h} L0,${h} Z`;
+  const last = pts[pts.length - 1];
+  const areaD = `${lineD} L${last[0].toFixed(1)},${h} L2,${h} Z`;
   const id = `sp-${Math.random().toString(36).slice(2, 7)}`;
 
-  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, width: '100%', height: 28, preserveAspectRatio: 'none' });
+  const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, width: '100%', height: 38, preserveAspectRatio: 'none' });
   const defs = el('defs');
   const g = el('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 });
-  g.appendChild(el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': 0.34 }));
+  g.appendChild(el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': 0.38 }));
   g.appendChild(el('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': 0.02 }));
   defs.appendChild(g);
   svg.appendChild(defs);
   svg.appendChild(el('path', { d: areaD, fill: `url(#${id})` }));
-  svg.appendChild(el('path', { d: lineD, fill: 'none', stroke: color, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  svg.appendChild(el('path', { d: lineD, fill: 'none', stroke: color, 'stroke-width': 2.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  svg.appendChild(el('circle', { cx: last[0].toFixed(1), cy: last[1].toFixed(1), r: 3.1, fill: '#F4FBFF', stroke: color, 'stroke-width': 1.5 }));
   container.innerHTML = '';
   container.appendChild(svg);
 }
@@ -415,28 +417,28 @@ export function renderMiniSparkline(container, values, color = '#6BE0FF') {
  */
 export function renderConfidenceSemiGauge(container, L = 2) {
   const pct = twoSidedConfidencePct(L);
-  const r = 34;
-  const cx = 44;
-  const cy = 44;
+  const r = 42;
+  const cx = 56;
+  const cy = 54;
   const semi = Math.PI * r;
   const valLen = (Math.min(100, pct) / 100) * semi;
-  const svg = el('svg', { viewBox: '0 0 88 50', width: '100%', height: 48 });
+  const svg = el('svg', { viewBox: '0 0 112 64', width: '100%', height: 62 });
 
   // Subtle radial tick notches inside semi-circular gauge
   for (let i = 0; i <= 10; i++) {
     const ang = Math.PI + (i / 10) * Math.PI;
-    const x1 = cx + (r - 8) * Math.cos(ang);
-    const y1 = cy + (r - 8) * Math.sin(ang);
-    const x2 = cx + (r - 5) * Math.cos(ang);
-    const y2 = cy + (r - 5) * Math.sin(ang);
+    const x1 = cx + (r - 10) * Math.cos(ang);
+    const y1 = cy + (r - 10) * Math.sin(ang);
+    const x2 = cx + (r - 6) * Math.cos(ang);
+    const y2 = cy + (r - 6) * Math.sin(ang);
     svg.appendChild(
       el('line', {
         x1: x1.toFixed(1),
         y1: y1.toFixed(1),
         x2: x2.toFixed(1),
         y2: y2.toFixed(1),
-        stroke: 'rgba(140,224,250,0.22)',
-        'stroke-width': i % 5 === 0 ? 1.4 : 0.9
+        stroke: 'rgba(155,238,255,0.26)',
+        'stroke-width': i % 5 === 0 ? 1.5 : 1.0
       })
     );
   }
@@ -444,8 +446,8 @@ export function renderConfidenceSemiGauge(container, L = 2) {
     el('path', {
       d: `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`,
       fill: 'none',
-      stroke: 'rgba(255,255,255,0.09)',
-      'stroke-width': 7,
+      stroke: 'rgba(255,255,255,0.1)',
+      'stroke-width': 8.5,
       'stroke-linecap': 'round'
     })
   );
@@ -454,7 +456,7 @@ export function renderConfidenceSemiGauge(container, L = 2) {
       d: `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`,
       fill: 'none',
       stroke: L >= 3 ? '#5EEAD4' : '#6BE0FF',
-      'stroke-width': 7,
+      'stroke-width': 8.5,
       'stroke-linecap': 'round',
       'stroke-dasharray': `${valLen} ${semi}`,
       style: 'transition: stroke-dasharray 0.4s cubic-bezier(0.22,1,0.36,1);'
@@ -463,10 +465,10 @@ export function renderConfidenceSemiGauge(container, L = 2) {
   svg.appendChild(
     el('text', {
       x: cx,
-      y: cy - 6,
+      y: cy - 8,
       'text-anchor': 'middle',
       fill: '#F4FBFF',
-      'font-size': 13.5,
+      'font-size': 17,
       'font-weight': 800,
       'font-family': 'Inter, sans-serif'
     }, `${pct.toFixed(pct >= 99 ? 1 : 0)}%`)
@@ -474,10 +476,10 @@ export function renderConfidenceSemiGauge(container, L = 2) {
   svg.appendChild(
     el('text', {
       x: cx,
-      y: cy + 5,
+      y: cy + 6,
       'text-anchor': 'middle',
       fill: '#93B0C2',
-      'font-size': 7.5,
+      'font-size': 8.5,
       'font-weight': 700,
       'font-family': 'JetBrains Mono, monospace'
     }, `L = ${L.toFixed(1)}`)

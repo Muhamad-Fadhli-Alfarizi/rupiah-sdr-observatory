@@ -11,27 +11,87 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Lightweight static oceanic wave/caustic backdrop for glass depth (zero JS cost) -->
+  <!-- Rich static oceanic light rays, caustics & bokeh particle field (zero JS frame cost) -->
   <svg class="ocean-backdrop" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-      <radialGradient id="oceanPool1" cx="34%" cy="38%" r="48%">
-        <stop offset="0%" stop-color="#35bce6" stop-opacity="0.22" />
+      <radialGradient id="oceanPool1" cx="35%" cy="38%" r="48%">
+        <stop offset="0%" stop-color="#3cd2f7" stop-opacity="0.28" />
+        <stop offset="55%" stop-color="#0f5f87" stop-opacity="0.14" />
         <stop offset="100%" stop-color="#051624" stop-opacity="0" />
       </radialGradient>
-      <radialGradient id="oceanPool2" cx="82%" cy="18%" r="42%">
-        <stop offset="0%" stop-color="#2290ba" stop-opacity="0.18" />
+      <radialGradient id="oceanPool2" cx="84%" cy="18%" r="44%">
+        <stop offset="0%" stop-color="#22a6d4" stop-opacity="0.22" />
         <stop offset="100%" stop-color="#051624" stop-opacity="0" />
       </radialGradient>
+      <radialGradient id="oceanPool3" cx="62%" cy="84%" r="36%">
+        <stop offset="0%" stop-color="#d4a66a" stop-opacity="0.11" />
+        <stop offset="100%" stop-color="#051624" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="rayGrad" x1="0" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" stop-color="#9beeff" stop-opacity="0.11" />
+        <stop offset="100%" stop-color="#9beeff" stop-opacity="0" />
+      </linearGradient>
     </defs>
     <rect width="1440" height="900" fill="url(#oceanPool1)" />
     <rect width="1440" height="900" fill="url(#oceanPool2)" />
-    <g fill="none" stroke="#8be4ff" stroke-opacity="0.09" stroke-width="1">
-      <circle cx="460" cy="340" r="240" />
-      <circle cx="460" cy="340" r="340" stroke-dasharray="6 14" />
-      <circle cx="460" cy="340" r="460" />
+    <rect width="1440" height="900" fill="url(#oceanPool3)" />
+    <!-- Soft underwater sun rays -->
+    <polygon points="180,0 320,0 640,900 410,900" fill="url(#rayGrad)" />
+    <polygon points="480,0 600,0 920,900 720,900" fill="url(#rayGrad)" opacity="0.65" />
+    <polygon points="940,0 1050,0 1320,900 1160,900" fill="url(#rayGrad)" opacity="0.5" />
+    <!-- Concentric bathymetry contours & wave ripples -->
+    <g fill="none" stroke="#8be4ff" stroke-opacity="0.11" stroke-width="1">
+      <circle cx="500" cy="330" r="210" />
+      <circle cx="500" cy="330" r="290" stroke-dasharray="6 14" />
+      <circle cx="500" cy="330" r="390" />
+      <circle cx="500" cy="330" r="500" stroke-dasharray="2 16" />
       <path d="M-40 620 C 260 540, 560 720, 880 620 S 1320 500, 1500 580" />
       <path d="M-40 700 C 280 630, 620 790, 960 690 S 1340 590, 1500 660" />
       <path d="M-40 160 C 320 90, 680 240, 1020 140 S 1360 70, 1500 130" />
+      <path d="M-40 430 C 240 370, 520 490, 840 410 S 1240 340, 1500 400" stroke-opacity="0.06" />
+    </g>
+    <!-- Crisp static micro-particle & bokeh field (ice-cyan, pearl, warm amber) -->
+    <g fill="#baf2ff">
+      <circle cx="96" cy="112" r="1.6" opacity="0.55" /><circle cx="142" cy="186" r="1.1" opacity="0.38" />
+      <circle cx="204" cy="98" r="2.2" opacity="0.28" /><circle cx="268" cy="242" r="1.4" opacity="0.48" />
+      <circle cx="128" cy="340" r="1.8" opacity="0.36" /><circle cx="218" cy="410" r="1.2" opacity="0.44" />
+      <circle cx="84" cy="512" r="2.0" opacity="0.25" /><circle cx="176" cy="580" r="1.3" opacity="0.42" />
+      <circle cx="244" cy="656" r="1.7" opacity="0.32" /><circle cx="112" cy="744" r="2.4" opacity="0.24" />
+      <circle cx="312" cy="154" r="1.3" opacity="0.5" /><circle cx="364" cy="84" r="1.9" opacity="0.3" />
+      <circle cx="338" cy="524" r="1.5" opacity="0.45" /><circle cx="292" cy="788" r="1.2" opacity="0.36" />
+      <circle cx="428" cy="136" r="1.4" opacity="0.48" /><circle cx="468" cy="62" r="1.1" opacity="0.35" />
+      <circle cx="624" cy="118" r="1.8" opacity="0.42" /><circle cx="688" cy="184" r="1.2" opacity="0.38" />
+      <circle cx="742" cy="92" r="2.1" opacity="0.26" /><circle cx="792" cy="212" r="1.5" opacity="0.46" />
+      <circle cx="836" cy="144" r="1.1" opacity="0.34" /><circle cx="894" cy="268" r="2.2" opacity="0.24" />
+      <circle cx="754" cy="382" r="1.4" opacity="0.48" /><circle cx="812" cy="456" r="1.8" opacity="0.34" />
+      <circle cx="668" cy="542" r="1.3" opacity="0.4" /><circle cx="732" cy="624" r="2.0" opacity="0.28" />
+      <circle cx="852" cy="596" r="1.2" opacity="0.42" /><circle cx="912" cy="712" r="1.6" opacity="0.36" />
+      <circle cx="964" cy="118" r="1.5" opacity="0.44" /><circle cx="1018" cy="192" r="1.1" opacity="0.35" />
+      <circle cx="1084" cy="86" r="2.3" opacity="0.26" /><circle cx="1142" cy="164" r="1.4" opacity="0.48" />
+      <circle cx="1212" cy="112" r="1.8" opacity="0.34" /><circle cx="1276" cy="204" r="1.2" opacity="0.4" />
+      <circle cx="1348" cy="128" r="2.0" opacity="0.28" /><circle cx="1392" cy="262" r="1.5" opacity="0.42" />
+      <circle cx="984" cy="348" r="1.3" opacity="0.38" /><circle cx="1048" cy="422" r="1.9" opacity="0.25" />
+      <circle cx="1188" cy="318" r="1.4" opacity="0.46" /><circle cx="1264" cy="396" r="1.1" opacity="0.36" />
+      <circle cx="1332" cy="468" r="2.2" opacity="0.22" /><circle cx="1012" cy="564" r="1.5" opacity="0.4" />
+      <circle cx="1124" cy="628" r="1.2" opacity="0.34" /><circle cx="1238" cy="552" r="1.8" opacity="0.3" />
+      <circle cx="1312" cy="648" r="1.4" opacity="0.44" /><circle cx="1384" cy="734" r="2.1" opacity="0.26" />
+      <circle cx="486" cy="618" r="1.6" opacity="0.38" /><circle cx="556" cy="744" r="1.2" opacity="0.36" />
+      <circle cx="412" cy="812" r="2.0" opacity="0.28" /><circle cx="644" cy="828" r="1.4" opacity="0.4" />
+      <circle cx="784" cy="768" r="1.8" opacity="0.32" /><circle cx="1076" cy="792" r="1.5" opacity="0.38" />
+    </g>
+    <!-- Soft out-of-focus bokeh orbs -->
+    <g fill="#7be3ff">
+      <circle cx="182" cy="264" r="6" opacity="0.06" /><circle cx="318" cy="442" r="9" opacity="0.05" />
+      <circle cx="696" cy="288" r="7" opacity="0.06" /><circle cx="888" cy="184" r="11" opacity="0.045" />
+      <circle cx="1164" cy="248" r="8" opacity="0.05" /><circle cx="1294" cy="512" r="12" opacity="0.04" />
+      <circle cx="592" cy="686" r="10" opacity="0.05" /><circle cx="1024" cy="672" r="7" opacity="0.055" />
+    </g>
+    <!-- Warm metallic-amber accents echoing globe collar -->
+    <g fill="#f0c888">
+      <circle cx="256" cy="176" r="1.5" opacity="0.48" /><circle cx="718" cy="148" r="1.8" opacity="0.42" />
+      <circle cx="634" cy="472" r="1.6" opacity="0.45" /><circle cx="948" cy="488" r="1.4" opacity="0.38" />
+      <circle cx="1152" cy="738" r="1.7" opacity="0.36" /><circle cx="386" cy="676" r="1.4" opacity="0.42" />
+      <circle cx="126" cy="624" r="1.5" opacity="0.34" /><circle cx="1362" cy="348" r="1.6" opacity="0.4" />
     </g>
   </svg>
   <div class="app-shell">

@@ -78,7 +78,7 @@ body {
     linear-gradient(155deg, #092538 0%, #051624 46%, #020b12 100%);
 }
 
-/* Rich static oceanic backdrop layer (wave contours & caustics, zero JS cost) */
+/* Rich static oceanic backdrop layer — full crisp opacity for particle & light-ray depth */
 .ocean-backdrop {
   position: fixed;
   inset: 0;
@@ -86,7 +86,7 @@ body {
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.55;
+  opacity: 0.92;
 }
 
 /* Subtle bathymetric grain / grid texture */
@@ -527,7 +527,7 @@ a {
   min-height: 0;
 }
 
-/* Floating Left Navigation Rail — true overlay, liquid glass, zero layout shift */
+/* Floating Left Navigation Rail — zero-blur resting, frosted only on hover */
 .nav-rail {
   position: fixed;
   left: 14px;
@@ -536,16 +536,14 @@ a {
   width: var(--rail-collapsed);
   padding: 10px 7px;
   border-radius: 26px;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.13) 0%, rgba(12, 42, 62, 0.56) 30%, rgba(4, 16, 26, 0.78) 100%);
-  border: 1px solid rgba(178, 234, 255, 0.24);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  box-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, rgba(15, 50, 74, 0.68) 32%, rgba(4, 16, 26, 0.88) 100%);
+  border: 1px solid rgba(182, 236, 255, 0.26);
+  box-shadow: 0 20px 42px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   display: flex;
   flex-direction: column;
   gap: 4px;
   z-index: 45;
-  transition: width 0.28s var(--ease-spring), border-color 0.2s;
+  transition: width 0.26s var(--ease-spring), border-color 0.2s;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -553,8 +551,9 @@ a {
 .nav-rail:hover,
 .nav-rail.expanded {
   width: 206px;
-  background: rgba(6, 22, 34, 0.92);
-  border-color: var(--border-strong);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  border-color: rgba(182, 236, 255, 0.42);
 }
 
 .nav-item {
@@ -642,22 +641,22 @@ a {
   animation: viewEnter 0.4s var(--ease-spring) both;
 }
 
-/* ============ Glass Card Base — Liquid Frosted Glass ============ */
+/* ============ Glass Card Base — Zero-Lag Specular Liquid Glass ============ */
+/* Multi-stop glossy gradient + bright bevel edge without expensive per-frame backdrop blur */
 .glass-card {
   background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.115) 0%,
-    rgba(16, 52, 74, 0.46) 28%,
-    rgba(5, 19, 31, 0.68) 100%
+    150deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(22, 68, 94, 0.44) 22%,
+    rgba(7, 26, 40, 0.68) 60%,
+    rgba(4, 15, 25, 0.82) 100%
   );
-  border: 1px solid rgba(178, 234, 255, 0.22);
+  border: 1px solid rgba(182, 236, 255, 0.24);
   border-radius: var(--radius-xl);
-  backdrop-filter: blur(10px) saturate(135%);
-  -webkit-backdrop-filter: blur(10px) saturate(135%);
   box-shadow:
-    0 18px 40px -20px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.20),
-    inset 1px 0 0 rgba(255, 255, 255, 0.08);
+    0 14px 32px -18px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 1px 0 0 rgba(255, 255, 255, 0.09);
   position: relative;
 }
 
@@ -739,34 +738,33 @@ a {
 
 .hud-spin-slow {
   transform-origin: 200px 200px;
-  animation: slowRotate 46s linear infinite;
 }
 
 .hud-spin-rev {
   transform-origin: 200px 200px;
-  animation: slowRotateRev 64s linear infinite;
 }
 
 .globe-ring-frame {
   position: relative;
-  width: 88%;
+  width: 90%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  padding: 6px;
+  padding: 7px;
   background:
     conic-gradient(
-      from 22deg,
-      rgba(212, 166, 106, 0.72),
-      rgba(107, 224, 255, 0.35),
-      rgba(255, 255, 255, 0.28),
-      rgba(212, 166, 106, 0.62),
-      rgba(56, 189, 248, 0.28),
-      rgba(212, 166, 106, 0.72)
+      from 18deg,
+      rgba(232, 186, 118, 0.88),
+      rgba(128, 234, 255, 0.48),
+      rgba(255, 252, 240, 0.56),
+      rgba(220, 168, 98, 0.78),
+      rgba(68, 198, 248, 0.40),
+      rgba(232, 186, 118, 0.88)
     );
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 0 58px rgba(42, 178, 232, 0.28),
-    inset 0 0 16px rgba(0, 0, 0, 0.65);
+    0 0 0 1px rgba(255, 250, 235, 0.26),
+    0 0 68px rgba(48, 192, 242, 0.36),
+    0 0 24px rgba(212, 166, 106, 0.16),
+    inset 0 0 18px rgba(0, 0, 0, 0.65);
   z-index: 3;
 }
 
@@ -2030,7 +2028,7 @@ tbody tr.is-idr {
 .reveal-delay-3 { animation-delay: 0.18s; }
 .reveal-delay-4 { animation-delay: 0.24s; }
 
-/* ============ 1-Screen Full-Viewport Desktop Lock (>= 1024px) ============ */
+/* ============ 1-Screen Full-Viewport Desktop Lock (>= 1024px) — Zero Empty Voids ============ */
 @media (min-width: 1024px) {
   html,
   body {
@@ -2071,14 +2069,14 @@ tbody tr.is-idr {
     flex: 1;
     min-height: 0;
     height: 100%;
-    grid-template-columns: minmax(0, 1.9fr) minmax(276px, 1fr);
-    gap: 10px;
+    grid-template-columns: minmax(0, 1.98fr) minmax(305px, 0.98fr);
+    gap: 11px;
   }
   .overview-left {
     min-height: 0;
     height: 100%;
-    grid-template-rows: minmax(0, 1.52fr) minmax(0, 0.94fr);
-    gap: 10px;
+    grid-template-rows: minmax(0, 1.66fr) minmax(0, 0.88fr);
+    gap: 11px;
   }
   .overview-right {
     min-height: 0;
@@ -2090,80 +2088,130 @@ tbody tr.is-idr {
   .globe-hero {
     min-height: 0;
     height: 100%;
-    padding: 2px;
+    padding: 0;
   }
   .globe-collar-wrap {
-    width: min(100%, 44dvh, 380px);
+    width: min(100%, 53dvh, 455px);
   }
   .overview-bottom {
     min-height: 0;
     height: 100%;
-    gap: 10px;
+    gap: 11px;
   }
   .mix-card,
   .traj-card {
-    padding: 12px 14px;
-    gap: 6px;
+    padding: 13px 16px;
+    gap: 8px;
     min-height: 0;
     overflow: hidden;
   }
+  .card-title {
+    font-size: 14.5px;
+  }
+  .card-sub {
+    font-size: 11.2px;
+  }
   .radial-mix-body {
     min-height: 0;
+    align-items: center;
+    gap: 14px;
   }
   .radial-svg-wrap {
-    width: min(116px, 17dvh);
-    height: min(116px, 17dvh);
+    width: clamp(118px, 18dvh, 148px);
+    height: clamp(118px, 18dvh, 148px);
+  }
+  .radial-legend {
+    justify-content: center;
+    gap: 7px;
+  }
+  .radial-leg-row {
+    font-size: 11.2px;
+  }
+  .radial-leg-val {
+    font-size: 15.5px;
   }
   .traj-chart-area {
     min-height: 0;
+    display: flex;
+    align-items: stretch;
   }
   .site-card {
-    padding: 11px 14px;
-    gap: 8px;
-    flex-shrink: 0;
+    padding: 13px 15px;
+    gap: 10px;
+    flex: 1.05;
+    min-height: 0;
   }
   .kpi-2x2 {
-    gap: 7px;
+    flex: 1;
+    gap: 8px;
   }
   .kpi-tile {
     min-height: 0;
-    padding: 8px 10px;
-    gap: 3px;
+    padding: 10px 12px;
+    gap: 5px;
+    justify-content: space-between;
+  }
+  .kpi-label {
+    font-size: 11px;
   }
   .kpi-val {
-    font-size: 18px;
+    font-size: clamp(21px, 2vw, 25px);
+  }
+  .pen-matrix {
+    gap: 6px;
+  }
+  .pen-dot {
+    font-size: 8.5px;
   }
   .regime-card {
-    padding: 10px 14px;
-    gap: 6px;
+    padding: 12px 15px;
+    gap: 8px;
     flex-shrink: 0;
   }
+  .regime-pill-bar {
+    height: 20px;
+  }
+  .regime-year {
+    font-size: 10.5px;
+  }
   .findings-card {
-    padding: 11px 14px;
-    gap: 6px;
+    padding: 13px 15px;
+    gap: 8px;
     flex: 1;
     min-height: 0;
     overflow: hidden;
   }
   .findings-list {
-    gap: 5px;
-    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    overflow: hidden;
   }
   .finding-row {
-    padding: 6px 8px;
+    flex: 1;
+    align-items: center;
+    padding: 8px 11px;
+  }
+  .finding-title-line strong {
+    font-size: 12.2px;
   }
   .finding-content p {
-    -webkit-line-clamp: 1;
+    font-size: 10.8px;
+    -webkit-line-clamp: 2;
   }
   .alert-pill {
-    bottom: 8%;
+    bottom: 6.5%;
+    font-size: 12px;
+    padding: 8px 16px;
   }
   .alert-anchor-ring {
-    bottom: 2.2%;
+    bottom: 1.5%;
   }
 }
 
-/* Glass specular finish for secondary pills & tiles */
+/* Glass specular finish for secondary pills & tiles (no continuous backdrop blur!) */
 .search-box,
 .l-toggle-pill,
 .venue-pill,
@@ -2171,14 +2219,16 @@ tbody tr.is-idr {
 .callout-pill,
 .layer-pill,
 .lang-switch {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 38, 56, 0.54) 45%, rgba(4, 18, 28, 0.72) 100%);
-  border-color: rgba(175, 232, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.13) 0%, rgba(12, 46, 68, 0.58) 45%, rgba(4, 18, 28, 0.80) 100%);
+  border-color: rgba(182, 236, 255, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .kpi-tile {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(10, 34, 52, 0.36) 100%);
-  border-color: rgba(175, 232, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(10, 34, 52, 0.40) 100%);
+  border-color: rgba(182, 236, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* ============ Responsive Breakpoints ============ */
