@@ -188,8 +188,21 @@ const AURA_ORBS = [
   makeAuraSprite('#FFE4DF', 'rgba(255, 122, 108, 0.78)')
 ];
 
-const AURA_COUNT = 136;
-const CORONA_COUNT = 30;
+const IS_MOBILE = window.matchMedia?.('(max-width: 768px)').matches || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
+const LOW_TIER =
+  IS_MOBILE ||
+  (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
+  (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) ||
+  (navigator.connection?.saveData === true);
+
+const GLOBE_DPR_CAP = LOW_TIER ? 1.0 : 1.35;
+const AURA_DPR_CAP = LOW_TIER ? 0.65 : 0.8;
+const AURA_COUNT = LOW_TIER ? 44 : 84;
+const CORONA_COUNT = LOW_TIER ? 12 : 20;
+const OCEAN_LIMIT = LOW_TIER ? 36 : 72;
+const ORBIT_LIMIT = LOW_TIER ? 14 : 24;
+const IDLE_FRAME_MS = LOW_TIER ? 50 : 41;
+const ACTIVE_FRAME_MS = LOW_TIER ? 22 : 15;
 
 function createAuraParticle(i, randomLife = false) {
   const s1 = Math.sin(i * 19.31 + 0.7) * 43758.5453;
@@ -274,13 +287,16 @@ export class RupiahGlobe {
     this.scaleTarget = opts.scaleTarget || null;
     this.auraCanvas = opts.auraCanvas || null;
     this.auraCtx = this.auraCanvas ? this.auraCanvas.getContext('2d', { alpha: true }) : null;
-    this._auraDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    this._auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP);
     this._auraW = 0;
     this._auraH = 0;
     this._auraCx = 0;
     this._auraCy = 0;
     this._auraBaseGlobeR = 0;
     this._auraGlobeR = 0;
+    this._prevAuraBox = null;
+    this._auraSkip = false;
+    this._scrollPauseUntil = 0;
     this._lastScaleWritten = -1;
     this._auraParticles = this.auraCanvas
       ? Array.from({ length: AURA_COUNT }, (_, i) => createAuraParticle(i, true))
@@ -331,11 +347,14 @@ export class RupiahGlobe {
     this._oceanCache = document.createElement('canvas');
     this._rimCache = document.createElement('canvas');
 
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    this.dpr = Math.min(window.devicePixelRatio || 1, GLOBE_DPR_CAP);
     this.width = 300;
     this.height = 300;
+    this._nodeCache = [];
+    this._arcTargets = [];
 
     this._bindEvents();
+    this._rebuildNodeCache();
     this.resize();
 
     loadWorldFeatures().then((feats) => {
@@ -533,6 +552,7 @@ export class RupiahGlobe {
     };
 
     this._onAuraLayout = () => {
+      if (IS_MOBILE) this._scrollPauseUntil = performance.now() + 200;
       if (this.auraCanvas && !this.destroyed) {
         if (this._auraRafPending) return;
         this._auraRafPending = true;
@@ -597,6 +617,48 @@ export class RupiahGlobe {
     return bestCode;
   }
 
+  _rebuildNodeCache() {
+    const { layer, year, L, selectedCode } = this.state;
+    const ctx = this.ctx;
+    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+
+    this._nodeCache = CURRENCIES_155.map((c) => {
+      const z = c.yearly[year] ?? c.z2026;
+      const cls = classifyZ(z, L);
+      const isSel = c.code === selectedCode;
+      const isFocal = c.isIDR || c.isTop10 || c.isSDR || isSel;
+      const tag = `${c.code} ${fmtZ(z, 2)}`;
+      const tagW = isFocal ? ctx.measureText(tag).width : 0;
+      return {
+        c,
+        code: c.code,
+        v: CURR_VEC.get(c.code),
+        z,
+        color: cls.color,
+        isIDR: c.isIDR,
+        isCritIDR: c.isIDR && z > L,
+        isSel,
+        isFocal,
+        r: c.isIDR ? 5.6 : isSel ? 5.2 : isFocal ? 3.9 : 2.1,
+        alphaMul: layer === 'top10' && !c.isTop10 && !isSel ? 0.24 : layer === 'sdr' && !c.isSDR && !c.isIDR && !isSel ? 0.24 : 1,
+        showLabelBase: c.isIDR || isSel,
+        showLayerLabel: (layer === 'sdr' && c.isSDR) || (layer === 'top10' && c.isTop10),
+        tag,
+        tagW
+      };
+    });
+
+    if (layer === 'sdr') {
+      this._arcTargets = SDR_BASKET.map((b) => b.code);
+    } else if (layer === 'top10') {
+      this._arcTargets = TOP10_TABLE2.filter((t) => t.code !== 'IDR').map((t) => t.code);
+    } else {
+      const list = ['USD', 'EUR', 'IRR', 'PHP', 'JPY'];
+      if (selectedCode && selectedCode !== 'IDR' && !list.includes(selectedCode)) list.push(selectedCode);
+      this._arcTargets = list;
+    }
+  }
+
   _resizeAuraCanvas() {
     if (!this.auraCanvas) return;
     const rect = this.auraCanvas.getBoundingClientRect();
@@ -605,9 +667,10 @@ export class RupiahGlobe {
     if (w === this._auraW && h === this._auraH) return;
     this._auraW = w;
     this._auraH = h;
-    this._auraDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    this._auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP);
     this.auraCanvas.width = Math.round(w * this._auraDpr);
     this.auraCanvas.height = Math.round(h * this._auraDpr);
+    this._prevAuraBox = null;
     this._auraStaticDrawn = false;
   }
 
@@ -629,6 +692,7 @@ export class RupiahGlobe {
     if (!this.auraCtx || !this._auraW || !this._auraH) return;
     this.auraCtx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
     this.auraCtx.clearRect(0, 0, this._auraW, this._auraH);
+    this._prevAuraBox = null;
   }
 
   _renderAura(dt) {
@@ -643,7 +707,23 @@ export class RupiahGlobe {
     const idrBreach = (CURRENCY_BY_CODE.IDR?.yearly[this.state.year] ?? 2.52) > this.state.L;
 
     ctx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
-    ctx.clearRect(0, 0, this._auraW, this._auraH);
+
+    // Dirty-rect clearing: clear only the union of previous and current aura bounds
+    const maxR = gr * 2.15 + 24;
+    const bx = Math.max(0, Math.floor(cx - maxR));
+    const by = Math.max(0, Math.floor(cy - maxR));
+    const bx2 = Math.min(this._auraW, Math.ceil(cx + maxR));
+    const by2 = Math.min(this._auraH, Math.ceil(cy + maxR));
+    if (this._prevAuraBox) {
+      const ux = Math.min(this._prevAuraBox.x, bx);
+      const uy = Math.min(this._prevAuraBox.y, by);
+      const ux2 = Math.max(this._prevAuraBox.x2, bx2);
+      const uy2 = Math.max(this._prevAuraBox.y2, by2);
+      ctx.clearRect(ux, uy, Math.max(0, ux2 - ux), Math.max(0, uy2 - uy));
+    } else {
+      ctx.clearRect(0, 0, this._auraW, this._auraH);
+    }
+    this._prevAuraBox = { x: bx, y: by, x2: bx2, y2: by2 };
 
     // 1. Corona rim embers orbiting right outside the 3D globe ring
     for (let i = 0; i < CORONA_PARTICLES.length; i++) {
@@ -666,7 +746,6 @@ export class RupiahGlobe {
         p.life += advance * p.rate;
         if (p.life >= 1) {
           p.life -= 1;
-          // Gently randomize respawn angle so the stream feels organic
           p.angle = (p.angle + 0.6180339887 * Math.PI * 2) % (Math.PI * 2);
         }
       }
@@ -677,7 +756,6 @@ export class RupiahGlobe {
       const px = cx + Math.cos(ang) * dist;
       const py = cy + Math.sin(ang) * dist;
 
-      // Skip off-screen particles for free perf
       if (px < -20 || px > this._auraW + 20 || py < -20 || py > this._auraH + 20) continue;
 
       const fade = Math.sin(p.life * Math.PI);
@@ -701,12 +779,13 @@ export class RupiahGlobe {
     if (w !== this.width || h !== this.height || this._oceanCache.width === 0) {
       this.width = w;
       this.height = h;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      this.dpr = Math.min(window.devicePixelRatio || 1, GLOBE_DPR_CAP);
       this.canvas.width = Math.round(w * this.dpr);
       this.canvas.height = Math.round(h * this.dpr);
       this.canvas.style.width = `${w}px`;
       this.canvas.style.height = `${h}px`;
       this._buildStaticCaches();
+      this._rebuildNodeCache();
       this.renderFrame();
     }
     this._syncAuraMetrics();
@@ -716,6 +795,7 @@ export class RupiahGlobe {
   setState(partial) {
     Object.assign(this.state, partial);
     this._rebuildFillBuckets();
+    this._rebuildNodeCache();
     if (partial.selectedCode && partial.fly !== false) {
       const c = CURRENCY_BY_CODE[partial.selectedCode];
       if (c) this.flyTo(c.lat, c.lon);
@@ -728,6 +808,7 @@ export class RupiahGlobe {
     if (!c) return;
     this.state.selectedCode = code;
     this._rebuildFillBuckets();
+    this._rebuildNodeCache();
     this.flyTo(c.lat, c.lon);
   }
 
@@ -744,7 +825,8 @@ export class RupiahGlobe {
   }
 
   setZoom(val) {
-    this.targetZoom = Math.max(0.78, Math.min(1.55, val));
+    const maxZ = IS_MOBILE ? 1.25 : 1.55;
+    this.targetZoom = Math.max(0.78, Math.min(maxZ, val));
     this.idleTimer = 3.0;
     this._ensureLoop();
   }
@@ -755,14 +837,21 @@ export class RupiahGlobe {
       return;
     }
 
+    // Yield completely during active mobile finger-scroll so page scroll stays 60fps
+    if (IS_MOBILE && ts < this._scrollPauseUntil) {
+      this.lastTs = ts;
+      this.rafId = requestAnimationFrame((t) => this._loop(t));
+      return;
+    }
+
     const active =
       this.isDragging ||
       this.targetLat !== null ||
       Math.hypot(this.velLon, this.velLat) > 0.02 ||
       Math.abs(this.targetZoom - this.zoom) > 0.005;
 
-    // Smart pacing: full 60FPS during interaction, calm 30FPS while idle auto-rotating
-    if (!active && ts - this._lastDrawTs < 32) {
+    const minInterval = active ? ACTIVE_FRAME_MS : IDLE_FRAME_MS;
+    if (ts - this._lastDrawTs < minInterval) {
       this.rafId = requestAnimationFrame((t) => this._loop(t));
       return;
     }
@@ -800,7 +889,9 @@ export class RupiahGlobe {
     }
 
     this.renderFrame();
-    this._renderAura(dt);
+    if (!active || (this._auraSkip = !this._auraSkip)) {
+      this._renderAura(active ? dt * 2 : dt);
+    }
     this.rafId = requestAnimationFrame((t) => this._loop(t));
   }
 
@@ -851,10 +942,10 @@ export class RupiahGlobe {
     }
     ctx.stroke();
 
-    // 3. Batched TopoJSON country fills (~7 draw calls instead of ~440) + 1 batched coastline stroke
+    // 3. Single-pass batched TopoJSON country fills + coastline stroke (cuts projection work in half)
     if (this.fillBuckets) {
-      ctx.beginPath();
-      const allVisibleRings = [];
+      ctx.strokeStyle = 'rgba(208, 246, 255, 0.22)';
+      ctx.lineWidth = 0.55;
       for (let b = 0; b < this.fillBuckets.length; b++) {
         const [fillStyle, rings] = this.fillBuckets[b];
         ctx.fillStyle = fillStyle;
@@ -880,34 +971,17 @@ export class RupiahGlobe {
           if (vis > 2) {
             ctx.closePath();
             anyFilled = true;
-            allVisibleRings.push(ring);
           }
         }
-        if (anyFilled) ctx.fill();
-      }
-
-      // Single coastline stroke pass
-      ctx.strokeStyle = 'rgba(208, 246, 255, 0.25)';
-      ctx.lineWidth = 0.55;
-      ctx.beginPath();
-      for (let r = 0; r < allVisibleRings.length; r++) {
-        const ring = allVisibleRings[r];
-        const vecs = ring.vecs;
-        let started = false;
-        for (let k = 0; k < ring.count; k++) {
-          const vx = vecs[k * 3], vy = vecs[k * 3 + 1], vz = vecs[k * 3 + 2];
-          if (vx * fx + vy * fy + vz * fz >= -0.02) {
-            const sx = cx + radius * (vx * rx + vy * ry);
-            const sy = cy - radius * (vx * ux + vy * uy + vz * uz);
-            if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
-          } else started = false;
+        if (anyFilled) {
+          ctx.fill();
+          ctx.stroke();
         }
       }
-      ctx.stroke();
     }
 
-    // 4. 120 shimmering ocean particles (ultra-fast sprite drawImage stamps)
-    for (let i = 0; i < OCEAN_PARTICLES.length; i++) {
+    // 4. Adaptive ocean particles (ultra-fast sprite drawImage stamps)
+    for (let i = 0; i < OCEAN_LIMIT; i++) {
       const p = OCEAN_PARTICLES[i];
       const lam = p.lon0 + this.phase * p.speed;
       const px = p.cosPhi * Math.cos(lam);
@@ -921,8 +995,8 @@ export class RupiahGlobe {
       ctx.drawImage(ORBS[p.tone], sx - sz / 2, sy - sz / 2, sz, sz);
     }
 
-    // 5. Outer orbital halo particles inside lens rim
-    for (let i = 0; i < ORBIT_PARTICLES.length; i++) {
+    // 5. Adaptive outer orbital halo particles inside lens rim
+    for (let i = 0; i < ORBIT_LIMIT; i++) {
       const o = ORBIT_PARTICLES[i];
       const ang = o.angle0 + this.phase * o.speed;
       const rr = baseR * o.radiusFactor;
@@ -932,19 +1006,8 @@ export class RupiahGlobe {
       ctx.drawImage(ORBS[o.tone], sx - sz / 2, sy - sz / 2, sz, sz);
     }
 
-    // 6. Geodesic arcs & luminous traveling comets from Jakarta (IDR)
-    let arcTargets;
-    if (this.state.layer === 'sdr') {
-      arcTargets = SDR_BASKET.map((b) => b.code);
-    } else if (this.state.layer === 'top10') {
-      arcTargets = TOP10_TABLE2.filter((t) => t.code !== 'IDR').map((t) => t.code);
-    } else {
-      arcTargets = ['USD', 'EUR', 'IRR', 'PHP', 'JPY'];
-      if (this.state.selectedCode && this.state.selectedCode !== 'IDR' && !arcTargets.includes(this.state.selectedCode)) {
-        arcTargets.push(this.state.selectedCode);
-      }
-    }
-
+    // 6. Precomputed geodesic arcs & luminous traveling comets from Jakarta (IDR)
+    const arcTargets = this._arcTargets;
     for (let a = 0; a < arcTargets.length; a++) {
       const code = arcTargets[a];
       const arc = getArcVecs(code);
@@ -983,35 +1046,61 @@ export class RupiahGlobe {
       }
     }
 
-    // 7. 155 Currency beacon nodes
+    // 7. Batched 155 Currency beacon nodes (4 color passes for non-focal + individual focal nodes)
     this.screenNodes.length = 0;
-    const { layer, year, L, selectedCode } = this.state;
-    for (let i = 0; i < CURRENCIES_155.length; i++) {
-      const c = CURRENCIES_155[i];
-      const v = CURR_VEC.get(c.code);
+    const { layer } = this.state;
+    const dotBuckets = new Map();
+    const focalQueue = [];
+
+    for (let i = 0; i < this._nodeCache.length; i++) {
+      const n = this._nodeCache[i];
+      const v = n.v;
       const depth = v[0] * fx + v[1] * fy + v[2] * fz;
       if (depth < 0) continue;
       const sx = cx + radius * (v[0] * rx + v[1] * ry);
       const sy = cy - radius * (v[0] * ux + v[1] * uy + v[2] * uz);
+      const isHov = n.code === this.hoverCode;
 
-      const z = c.yearly[year] ?? c.z2026;
-      const cls = classifyZ(z, L);
-      const isSel = c.code === selectedCode;
-      const isHov = c.code === this.hoverCode;
-      const isFocal = c.isIDR || c.isTop10 || c.isSDR || isSel || isHov;
+      this.screenNodes.push({ code: n.code, x: sx, y: sy, r: isHov ? 5.2 : n.r });
 
-      let r = c.isIDR ? 5.6 : isSel || isHov ? 5.2 : isFocal ? 3.9 : 2.1;
-      let alpha = 0.5 + depth * 0.5;
-      if (layer === 'top10' && !c.isTop10 && !isSel) alpha *= 0.24;
-      if (layer === 'sdr' && !c.isSDR && !c.isIDR && !isSel) alpha *= 0.24;
+      if (n.isFocal || isHov) {
+        focalQueue.push([n, sx, sy, depth, isHov]);
+      } else {
+        let arr = dotBuckets.get(n.color);
+        if (!arr) { arr = []; dotBuckets.set(n.color, arr); }
+        arr.push(sx, sy);
+      }
+    }
 
-      if (c.isIDR || isSel) {
-        const pulse = (this.phase * 0.85 + (c.isIDR ? 0 : 0.45)) % 1;
+    // Single batched fill per color for all ~135 background currency dots
+    ctx.globalAlpha = layer === 'top10' || layer === 'sdr' ? 0.22 : 0.72;
+    for (const [color, pts] of dotBuckets) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let j = 0; j < pts.length; j += 2) {
+        const px = pts[j];
+        const py = pts[j + 1];
+        ctx.moveTo(px + 2.1, py);
+        ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // Draw only focal / IDR / selected / hovered nodes with halos & pre-measured labels
+    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+    for (let i = 0; i < focalQueue.length; i++) {
+      const [n, sx, sy, depth, isHov] = focalQueue[i];
+      const r = isHov ? 5.2 : n.r;
+      const alpha = (0.5 + depth * 0.5) * n.alphaMul;
+
+      if (n.isIDR || n.isSel) {
+        const pulse = (this.phase * 0.85 + (n.isIDR ? 0 : 0.45)) % 1;
         const glowSz = r * 4.2;
-        ctx.drawImage(c.isIDR && z > L ? ORB_CORAL : ORB_CYAN, sx - glowSz / 2, sy - glowSz / 2, glowSz, glowSz);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(n.isCritIDR ? ORB_CORAL : ORB_CYAN, sx - glowSz / 2, sy - glowSz / 2, glowSz, glowSz);
         ctx.beginPath();
         ctx.arc(sx, sy, r + pulse * 15, 0, Math.PI * 2);
-        ctx.strokeStyle = c.isIDR && z > L
+        ctx.strokeStyle = n.isCritIDR
           ? `rgba(255,116,102,${(1 - pulse) * 0.82})`
           : `rgba(155,238,255,${(1 - pulse) * 0.78})`;
         ctx.lineWidth = 1.5;
@@ -1019,33 +1108,27 @@ export class RupiahGlobe {
       }
 
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = c.isIDR ? (z > L ? '#ff7466' : '#6be0ff') : isSel ? '#ffffff' : cls.color;
+      ctx.fillStyle = n.isIDR ? (n.isCritIDR ? '#ff7466' : '#6be0ff') : n.isSel ? '#ffffff' : n.color;
       ctx.beginPath();
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.fill();
 
-      if (isFocal) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-        ctx.lineWidth = c.isIDR || isSel ? 1.5 : 0.9;
-        ctx.stroke();
-      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.lineWidth = n.isIDR || n.isSel ? 1.5 : 0.9;
+      ctx.stroke();
 
-      if (c.isIDR || isSel || isHov || (layer === 'sdr' && c.isSDR && depth > 0.22) || (layer === 'top10' && c.isTop10 && depth > 0.28)) {
-        ctx.globalAlpha = 0.96;
-        ctx.font = '700 9.5px "JetBrains Mono", monospace';
-        const tag = `${c.code} ${fmtZ(z, 2)}`;
-        const tw = ctx.measureText(tag).width;
+      if (n.showLabelBase || isHov || (n.showLayerLabel && depth > 0.22)) {
+        const tw = n.tagW || ctx.measureText(n.tag).width;
         const lx = sx + r + 5;
         const ly = sy + 3;
-        ctx.fillStyle = 'rgba(3, 16, 26, 0.82)';
+        ctx.globalAlpha = 0.96;
+        ctx.fillStyle = 'rgba(3, 16, 26, 0.84)';
         ctx.fillRect(lx - 3, ly - 10, tw + 6, 13);
-        ctx.fillStyle = c.isIDR && z > L ? '#ffb3aa' : '#e6f9ff';
-        ctx.fillText(tag, lx, ly);
+        ctx.fillStyle = n.isCritIDR ? '#ffb3aa' : '#e6f9ff';
+        ctx.fillText(n.tag, lx, ly);
       }
-
-      ctx.globalAlpha = 1;
-      this.screenNodes.push({ code: c.code, x: sx, y: sy, r });
     }
+    ctx.globalAlpha = 1;
 
     ctx.restore();
 
