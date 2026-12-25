@@ -2231,9 +2231,15 @@ tbody tr.is-idr {
     flex-wrap: wrap;
     padding: 4px 2px;
   }
+  .topbar-left {
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 8px;
+  }
   .search-wrap {
     order: 3;
     max-width: none;
+    min-width: 0;
     width: 100%;
     flex-basis: 100%;
   }
@@ -2297,9 +2303,15 @@ tbody tr.is-idr {
     width: min(88vw, 310px);
   }
   .alert-pill {
-    bottom: 8px;
+    position: static;
+    transform: none;
+    align-self: center;
+    margin-top: 10px;
     font-size: 10.5px;
     padding: 6px 12px;
+  }
+  .alert-pill:hover {
+    transform: translateY(-1px);
   }
   .detail-popover {
     position: fixed;
