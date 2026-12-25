@@ -2584,17 +2584,28 @@ tbody tr.is-idr {
     width: 17px;
     height: 17px;
   }
+  .mini-select {
+    white-space: nowrap;
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  .traj-controls {
+    flex-shrink: 0;
+  }
   .nav-label {
-    display: block;
-    opacity: 1 !important;
-    transform: none !important;
-    font-size: 8.5px;
+    display: none;
+  }
+  .nav-item::after {
+    content: attr(data-short-id);
+    font-size: 9px;
     font-weight: 600;
     line-height: 1;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  html[lang="en"] .nav-item::after {
+    content: attr(data-short-en);
   }
   .nav-rail:hover .nav-item.active,
   .nav-rail.expanded .nav-item.active {
@@ -2616,6 +2627,7 @@ tbody tr.is-idr {
     width: auto;
     max-height: 70dvh;
     overflow-y: auto;
+    background: linear-gradient(160deg, rgba(16, 48, 70, 0.98) 0%, rgba(5, 20, 32, 0.98) 100%);
     z-index: 60;
   }
   .subview-card {
