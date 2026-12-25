@@ -712,11 +712,14 @@ a {
 
 .globe-collar-wrap {
   position: relative;
-  width: min(100%, 420px);
+  width: min(100%, 460px);
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
-  z-index: 2;
+  z-index: 1;
+  transform: scale(var(--globe-scale, 1));
+  transform-origin: center center;
+  will-change: transform;
 }
 
 /* Double concentric metallic-amber + cyan HUD collar ring */
@@ -790,7 +793,7 @@ a {
   position: absolute;
   top: 10px;
   left: 10px;
-  z-index: 6;
+  z-index: 14;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -817,7 +820,7 @@ a {
   position: absolute;
   left: 10px;
   bottom: 12px;
-  z-index: 6;
+  z-index: 14;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -839,7 +842,7 @@ a {
   position: absolute;
   left: 84px;
   bottom: 8px;
-  z-index: 7;
+  z-index: 14;
   display: flex;
   gap: 4px;
 }
@@ -866,7 +869,7 @@ a {
 /* Floating HUD Leader-Line Callout Pills around Globe */
 .callout-pill {
   position: absolute;
-  z-index: 9;
+  z-index: 14;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -912,11 +915,11 @@ a {
   font-weight: 500;
 }
 
-/* Positions matching Fjora HUD layout */
-.cp-tl { top: 14%; left: 4%; }
-.cp-tr { top: 12%; right: 17%; }
-.cp-ml { top: 44%; left: 1.5%; }
-.cp-mr { top: 40%; right: 15%; }
+/* Positions matching Fjora HUD layout framing giant globe */
+.cp-tl { top: 9%; left: 2%; }
+.cp-tr { top: 8%; right: 14%; }
+.cp-ml { top: 44%; left: 0.5%; }
+.cp-mr { top: 36%; right: 12.5%; }
 
 /* Signature Bottom Alert Pill (Fjora's "Pen 04 • Low oxygen") */
 .alert-pill {
@@ -924,7 +927,7 @@ a {
   bottom: 11%;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 12;
+  z-index: 16;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -975,7 +978,7 @@ a {
   border: 2px solid rgba(255, 255, 255, 0.92);
   background: rgba(107, 224, 255, 0.22);
   box-shadow: 0 0 14px rgba(107, 224, 255, 0.72), 0 0 0 4px rgba(107, 224, 255, 0.14);
-  z-index: 11;
+  z-index: 15;
   pointer-events: none;
   transition: border-color 0.25s, box-shadow 0.25s;
 }
@@ -1003,7 +1006,7 @@ a {
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 10;
+  z-index: 14;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1065,7 +1068,7 @@ a {
   right: 84px;
   top: 8px;
   width: 256px;
-  z-index: 25;
+  z-index: 30;
   border-radius: 19px;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(12, 42, 62, 0.72) 28%, rgba(4, 17, 27, 0.92) 100%);
   border: 1px solid rgba(178, 236, 255, 0.38);
@@ -1240,6 +1243,8 @@ a {
 
 /* ============ LOWER LEFT ROW (Stock Mix + Harvest Plan equivalents) ============ */
 .overview-bottom {
+  position: relative;
+  z-index: 12;
   display: grid;
   grid-template-columns: minmax(220px, 0.88fr) minmax(0, 1.38fr);
   gap: 12px;
@@ -1371,6 +1376,8 @@ a {
 
 /* ============ RIGHT COLUMN (3 stacked modules matching Fjora) ============ */
 .overview-right {
+  position: relative;
+  z-index: 12;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1735,7 +1742,11 @@ a {
 }
 
 .globe-expanded-stage .globe-collar-wrap {
-  width: min(100%, 470px);
+  position: relative;
+  left: auto;
+  top: auto;
+  width: min(100%, 540px);
+  transform: scale(var(--globe-scale, 1));
 }
 
 .stats-strip {
@@ -2043,12 +2054,12 @@ tbody tr.is-idr {
   .workspace-frame {
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
   }
   .stage {
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
   }
   .view-panel.active {
     flex: 1;
@@ -2056,7 +2067,7 @@ tbody tr.is-idr {
     overflow-y: auto;
   }
   #view-overview.active {
-    overflow: hidden;
+    overflow: visible;
   }
   .overview-grid {
     flex: 1;
@@ -2072,6 +2083,8 @@ tbody tr.is-idr {
     gap: 11px;
   }
   .overview-right {
+    position: relative;
+    z-index: 12;
     min-height: 0;
     height: 100%;
     display: flex;
@@ -2082,9 +2095,16 @@ tbody tr.is-idr {
     min-height: 0;
     height: 100%;
     padding: 0;
+    overflow: visible;
   }
   .globe-collar-wrap {
-    width: min(100%, 53dvh, 455px);
+    position: absolute;
+    left: 50%;
+    top: 53%;
+    width: min(74vw, 68dvh, 610px);
+    transform: translate(-50%, -50%) scale(var(--globe-scale, 1));
+    transform-origin: center center;
+    z-index: 1;
   }
   .overview-bottom {
     min-height: 0;
@@ -2195,12 +2215,12 @@ tbody tr.is-idr {
     -webkit-line-clamp: 2;
   }
   .alert-pill {
-    bottom: 6.5%;
+    bottom: 18px;
     font-size: 12px;
     padding: 8px 16px;
   }
   .alert-anchor-ring {
-    bottom: 1.5%;
+    bottom: 2px;
   }
 }
 
@@ -2410,7 +2430,11 @@ tbody tr.is-idr {
     min-height: 320px;
   }
   .globe-collar-wrap {
-    width: min(88vw, 310px);
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(94vw, 350px);
+    transform: scale(var(--globe-scale, 1));
   }
   .alert-pill {
     position: static;

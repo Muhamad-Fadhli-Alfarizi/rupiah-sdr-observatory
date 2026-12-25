@@ -271,6 +271,7 @@ function loadWorldFeatures() {
 export class RupiahGlobe {
   constructor(container, opts = {}) {
     this.container = container;
+    this.scaleTarget = opts.scaleTarget || null;
     this.auraCanvas = opts.auraCanvas || null;
     this.auraCtx = this.auraCanvas ? this.auraCanvas.getContext('2d', { alpha: true }) : null;
     this._auraDpr = Math.min(window.devicePixelRatio || 1, 1.25);
@@ -278,12 +279,15 @@ export class RupiahGlobe {
     this._auraH = 0;
     this._auraCx = 0;
     this._auraCy = 0;
+    this._auraBaseGlobeR = 0;
     this._auraGlobeR = 0;
+    this._lastScaleWritten = -1;
     this._auraParticles = this.auraCanvas
       ? Array.from({ length: AURA_COUNT }, (_, i) => createAuraParticle(i, true))
       : [];
     this._reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
     this._auraStaticDrawn = false;
+    if (this.scaleTarget) this.scaleTarget.style.setProperty('--globe-scale', '1');
 
     this.onSelect = opts.onSelectCurrency || (() => {});
     this.onHover = opts.onHoverCurrency || (() => {});
@@ -327,7 +331,7 @@ export class RupiahGlobe {
     this._oceanCache = document.createElement('canvas');
     this._rimCache = document.createElement('canvas');
 
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     this.width = 300;
     this.height = 300;
 
@@ -481,7 +485,9 @@ export class RupiahGlobe {
       }
 
       const rect = this.canvas.getBoundingClientRect();
-      const hit = this._pickNode(e.clientX - rect.left, e.clientY - rect.top);
+      const scaleX = this.width / (rect.width || this.width);
+      const scaleY = this.height / (rect.height || this.height);
+      const hit = this._pickNode((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY);
       if (hit !== this.hoverCode) {
         this.hoverCode = hit;
         this.canvas.style.cursor = hit ? 'pointer' : 'grab';
@@ -495,7 +501,9 @@ export class RupiahGlobe {
       this.canvas.releasePointerCapture?.(e.pointerId);
       if (!this.dragMoved) {
         const rect = this.canvas.getBoundingClientRect();
-        const hit = this._pickNode(e.clientX - rect.left, e.clientY - rect.top);
+        const scaleX = this.width / (rect.width || this.width);
+        const scaleY = this.height / (rect.height || this.height);
+        const hit = this._pickNode((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY);
         if (hit) {
           this.focusCurrency(hit);
           this.onSelect(hit);
@@ -511,9 +519,10 @@ export class RupiahGlobe {
     };
 
     this._onWheel = (e) => {
-      if (!e.ctrlKey && !e.metaKey) return;
+      const allowPlainWheel = window.innerWidth >= 1024;
+      if (!allowPlainWheel && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      this.setZoom(this.targetZoom + (e.deltaY < 0 ? 0.16 : -0.16));
+      this.setZoom(this.targetZoom + (e.deltaY < 0 ? 0.12 : -0.12));
     };
 
     this._onVisibility = () => {
@@ -610,8 +619,10 @@ export class RupiahGlobe {
     if (gRect.width < 10 || gRect.height < 10) return;
     this._auraCx = gRect.left - aRect.left + gRect.width * 0.5;
     this._auraCy = gRect.top - aRect.top + gRect.height * 0.5;
-    // Match outer metallic collar rim slightly outside the inner canvas
-    this._auraGlobeR = Math.min(gRect.width, gRect.height) * 0.54;
+    // Unscaled base radius so aura expands/contracts seamlessly with CSS scale(this.zoom)
+    const curScale = this.scaleTarget ? (this.zoom || 1) : 1;
+    this._auraBaseGlobeR = (Math.min(gRect.width, gRect.height) / curScale) * 0.54;
+    this._auraGlobeR = this._auraBaseGlobeR * curScale;
   }
 
   _clearAuraCanvas() {
@@ -621,9 +632,10 @@ export class RupiahGlobe {
   }
 
   _renderAura(dt) {
-    if (!this.auraCtx || !this.isVisible || this._auraGlobeR < 20) return;
+    if (!this.auraCtx || !this.isVisible || this._auraBaseGlobeR < 20) return;
     if (this._reducedMotion && this._auraStaticDrawn) return;
 
+    this._auraGlobeR = this._auraBaseGlobeR * (this.scaleTarget ? this.zoom : 1);
     const ctx = this.auraCtx;
     const cx = this._auraCx;
     const cy = this._auraCy;
@@ -683,13 +695,13 @@ export class RupiahGlobe {
   }
 
   resize() {
-    const rect = this.container.getBoundingClientRect();
-    const w = Math.max(160, Math.round(rect.width));
-    const h = Math.max(160, Math.round(rect.height));
+    // Use unscaled layout dimensions (clientWidth/clientHeight) so CSS scale() never double-scales canvas
+    const w = Math.max(160, Math.round(this.container.clientWidth || this.container.getBoundingClientRect().width));
+    const h = Math.max(160, Math.round(this.container.clientHeight || this.container.getBoundingClientRect().height));
     if (w !== this.width || h !== this.height || this._oceanCache.width === 0) {
       this.width = w;
       this.height = h;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      this.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       this.canvas.width = Math.round(w * this.dpr);
       this.canvas.height = Math.round(h * this.dpr);
       this.canvas.style.width = `${w}px`;
@@ -732,7 +744,7 @@ export class RupiahGlobe {
   }
 
   setZoom(val) {
-    this.targetZoom = Math.max(0.88, Math.min(1.65, val));
+    this.targetZoom = Math.max(0.78, Math.min(1.55, val));
     this.idleTimer = 3.0;
     this._ensureLoop();
   }
@@ -762,6 +774,10 @@ export class RupiahGlobe {
     if (this.idleTimer > 0) this.idleTimer -= dt;
 
     this.zoom += (this.targetZoom - this.zoom) * Math.min(1, dt * 8);
+    if (this.scaleTarget && Math.abs(this.zoom - this._lastScaleWritten) > 0.0005) {
+      this._lastScaleWritten = this.zoom;
+      this.scaleTarget.style.setProperty('--globe-scale', this.zoom.toFixed(4));
+    }
 
     if (this.targetLat !== null && this.targetLon !== null && !this.isDragging) {
       const dLon = normalizeLon(this.targetLon - this.camLon);
@@ -795,7 +811,8 @@ export class RupiahGlobe {
     const cx = w / 2;
     const cy = h / 2;
     const baseR = Math.min(w, h) * 0.495;
-    const radius = baseR * this.zoom;
+    // When scaleTarget is provided, the entire circular ring physically scales via CSS transform
+    const radius = this.scaleTarget ? baseR : baseR * this.zoom;
 
     const p0 = this.camLat * DEG2RAD;
     const l0 = this.camLon * DEG2RAD;

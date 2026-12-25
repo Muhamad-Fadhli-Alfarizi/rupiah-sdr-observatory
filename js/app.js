@@ -23,7 +23,7 @@ import {
   oneSidedConfidencePct,
   twoSidedConfidencePct
 } from './paper-data.js';
-import { RupiahGlobe } from './globe.js?v=aura3';
+import { RupiahGlobe } from './globe.js?v=globe4';
 import {
   renderCapsuleTrajectory,
   renderConfidenceSemiGauge,
@@ -380,6 +380,7 @@ function ensureExpandedGlobe() {
   if (expandedGlobe) return;
   const mount = $('#expanded-globe-mount');
   expandedGlobe = new RupiahGlobe(mount, {
+    scaleTarget: $('#view-globe .globe-collar-wrap'),
     layer: state.layer,
     year: state.year,
     L: state.L,
@@ -670,8 +671,9 @@ function togglePlay() {
 
 /* ---------- Bootstrap ---------- */
 function init() {
-  // Mount Overview Globe immediately (with radiating 3D particle aura canvas)
+  // Mount Overview Globe immediately (with radiating 3D particle aura canvas & physical ring zoom)
   overviewGlobe = new RupiahGlobe($('#overview-globe-mount'), {
+    scaleTarget: $('#view-overview .globe-collar-wrap'),
     auraCanvas: $('#globe-aura-canvas'),
     layer: state.layer,
     year: state.year,
@@ -703,9 +705,9 @@ function init() {
     btn.addEventListener('click', () => setLayer(btn.dataset.layer));
   });
 
-  // Zoom controls
-  $('#globe-zoom-in').addEventListener('click', () => overviewGlobe?.setZoom(overviewGlobe.targetZoom + 0.16));
-  $('#globe-zoom-out').addEventListener('click', () => overviewGlobe?.setZoom(overviewGlobe.targetZoom - 0.16));
+  // Zoom controls (scales entire circular globe ring + collar)
+  $('#globe-zoom-in').addEventListener('click', () => overviewGlobe?.setZoom(overviewGlobe.targetZoom + 0.15));
+  $('#globe-zoom-out').addEventListener('click', () => overviewGlobe?.setZoom(overviewGlobe.targetZoom - 0.15));
   $('#globe-reset').addEventListener('click', () => {
     state.selectedCode = 'IDR';
     overviewGlobe?.resetView();
