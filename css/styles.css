@@ -84,29 +84,17 @@ body {
   opacity: 0.85;
 }
 
-/* Live radiating particle aura emitted from the 3D globe rim */
+/* Bounded particle aura canvas centered right behind the 3D globe ring */
 .globe-aura-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: min(84vw, 94dvh, 840px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 0;
   display: block;
-}
-
-/* Ultra-subtle oceanic grid texture (no diagonal ray stripes) */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    linear-gradient(to right, rgba(140, 224, 250, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(140, 224, 250, 0.018) 1px, transparent 1px);
-  background-size: 92px 92px;
-  mask-image: radial-gradient(ellipse 92% 92% at 50% 45%, #000 38%, transparent 100%);
 }
 
 .mono {
@@ -547,8 +535,7 @@ a {
 .nav-rail:hover,
 .nav-rail.expanded {
   width: 206px;
-  backdrop-filter: blur(8px) saturate(130%);
-  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  background: rgba(5, 20, 32, 0.96);
   border-color: rgba(182, 236, 255, 0.42);
 }
 
@@ -756,10 +743,9 @@ a {
       rgba(232, 186, 118, 0.88)
     );
   box-shadow:
-    0 0 0 1px rgba(255, 250, 235, 0.28),
-    0 0 28px rgba(48, 192, 242, 0.20),
-    0 0 14px rgba(212, 166, 106, 0.14),
-    inset 0 0 18px rgba(0, 0, 0, 0.65);
+    0 0 0 1px rgba(255, 250, 235, 0.25),
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    inset 0 0 14px rgba(0, 0, 0, 0.55);
   z-index: 3;
 }
 
@@ -2440,6 +2426,14 @@ tbody tr.is-idr {
     min-height: 0;
     overflow: visible;
     animation: none;
+  }
+  .globe-aura-canvas {
+    left: 50%;
+    top: 46%;
+    width: min(98vw, 390px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
   }
   .globe-status-chip {
     position: static;

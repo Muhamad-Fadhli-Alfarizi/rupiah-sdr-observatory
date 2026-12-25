@@ -195,14 +195,14 @@ const LOW_TIER =
   (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4) ||
   (navigator.connection?.saveData === true);
 
-const GLOBE_DPR_CAP = LOW_TIER ? 1.0 : 1.35;
-const AURA_DPR_CAP = LOW_TIER ? 0.65 : 0.8;
-const AURA_COUNT = LOW_TIER ? 44 : 84;
-const CORONA_COUNT = LOW_TIER ? 12 : 20;
-const OCEAN_LIMIT = LOW_TIER ? 36 : 72;
-const ORBIT_LIMIT = LOW_TIER ? 14 : 24;
-const IDLE_FRAME_MS = LOW_TIER ? 50 : 41;
-const ACTIVE_FRAME_MS = LOW_TIER ? 22 : 15;
+const GLOBE_DPR_CAP = LOW_TIER ? 1.0 : 1.15;
+const AURA_DPR_CAP = LOW_TIER ? 0.55 : 0.7;
+const AURA_COUNT = LOW_TIER ? 28 : 48;
+const CORONA_COUNT = LOW_TIER ? 8 : 14;
+const OCEAN_LIMIT = LOW_TIER ? 24 : 42;
+const ORBIT_LIMIT = LOW_TIER ? 10 : 14;
+const IDLE_FRAME_MS = LOW_TIER ? 66 : 50;
+const ACTIVE_FRAME_MS = LOW_TIER ? 24 : 16;
 
 function createAuraParticle(i, randomLife = false) {
   const s1 = Math.sin(i * 19.31 + 0.7) * 43758.5453;
@@ -215,11 +215,11 @@ function createAuraParticle(i, randomLife = false) {
     angle: (i / AURA_COUNT) * Math.PI * 2 + (r1 - 0.5) * 0.25,
     life: randomLife ? r2 : 0,
     rate: 0.16 + r3 * 0.24,
-    distFactor: 0.58 + r1 * 1.42,
+    distFactor: 0.45 + r1 * 0.95,
     swirl: (i % 2 === 0 ? 1 : -1) * (0.06 + r2 * 0.16),
-    size: 6 + r3 * 10,
+    size: 6.5 + r3 * 9.5,
     tone: i % 8 === 0 ? 1 : i % 11 === 0 ? 2 : 0,
-    baseAlpha: 0.54 + r2 * 0.42
+    baseAlpha: 0.60 + r2 * 0.38
   };
 }
 
@@ -265,18 +265,21 @@ function loadWorldFeatures() {
     if (!resp.ok) throw new Error(`Atlas HTTP ${resp.status}`);
     const topo = await resp.json();
     const fc = window.topojson.feature(topo, topo.objects.countries);
-    return fc.features.map((f) => {
-      const id = String(f.id ?? '').padStart(3, '0');
-      const code = NUM_TO_CURR[id] || null;
-      const geom = f.geometry;
-      let rawRings = [];
-      if (geom && geom.type === 'Polygon') rawRings = [geom.coordinates[0]];
-      else if (geom && geom.type === 'MultiPolygon') rawRings = geom.coordinates.map((p) => p[0]);
-      return {
-        code,
-        rings: rawRings.filter((r) => r.length >= 3).map(encodeRing)
-      };
-    });
+    // Skip Antarctica (id 010) — no currency in 155-FX dataset and its pole-seam wraps across horizon
+    return fc.features
+      .filter((f) => String(f.id ?? '').padStart(3, '0') !== '010')
+      .map((f) => {
+        const id = String(f.id ?? '').padStart(3, '0');
+        const code = NUM_TO_CURR[id] || null;
+        const geom = f.geometry;
+        let rawRings = [];
+        if (geom && geom.type === 'Polygon') rawRings = [geom.coordinates[0]];
+        else if (geom && geom.type === 'MultiPolygon') rawRings = geom.coordinates.map((p) => p[0]);
+        return {
+          code,
+          rings: rawRings.filter((r) => r.length >= 3).map(encodeRing)
+        };
+      });
   })().catch(() => null);
   return sharedAtlasPromise;
 }
@@ -295,8 +298,13 @@ export class RupiahGlobe {
     this._auraBaseGlobeR = 0;
     this._auraGlobeR = 0;
     this._auraSkip = false;
+    this._slowDevice = false;
     this._scrollPauseUntil = 0;
     this._lastScaleWritten = -1;
+    this._px = new Float32Array(512);
+    this._py = new Float32Array(512);
+    this._pz = new Float32Array(512);
+    this._strokeSegs = new Float32Array(16384);
     this._auraParticles = this.auraCanvas
       ? Array.from({ length: AURA_COUNT }, (_, i) => createAuraParticle(i, true))
       : [];
@@ -340,7 +348,7 @@ export class RupiahGlobe {
 
     this.canvas = document.createElement('canvas');
     this.canvas.setAttribute('aria-label', 'Interactive globe comparing Indonesian Rupiah against 155 global currencies');
-    this.ctx = this.canvas.getContext('2d', { alpha: true });
+    this.ctx = this.canvas.getContext('2d', { alpha: false });
     this.container.appendChild(this.canvas);
 
     this._oceanCache = document.createElement('canvas');
@@ -420,7 +428,9 @@ export class RupiahGlobe {
     this._oceanCache.height = ch;
     const octx = this._oceanCache.getContext('2d');
     octx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    octx.clearRect(0, 0, w, h);
+    // Opaque deep-ocean base matching alpha:false canvas
+    octx.fillStyle = '#031524';
+    octx.fillRect(0, 0, w, h);
     octx.beginPath();
     octx.arc(cx, cy, baseR, 0, Math.PI * 2);
     octx.clip();
@@ -693,6 +703,15 @@ export class RupiahGlobe {
     this.auraCtx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
   }
 
+  _ensureScratch(len) {
+    if (this._px.length < len) {
+      const cap = Math.max(len, this._px.length * 2);
+      this._px = new Float32Array(cap);
+      this._py = new Float32Array(cap);
+      this._pz = new Float32Array(cap);
+    }
+  }
+
   _renderAura(dt) {
     if (!this.auraCtx || !this.isVisible || this._auraBaseGlobeR < 20) return;
     if (this._reducedMotion && this._auraStaticDrawn) return;
@@ -704,19 +723,24 @@ export class RupiahGlobe {
     const gr = this._auraGlobeR;
     const idrBreach = (CURRENCY_BY_CODE.IDR?.yearly[this.state.year] ?? 2.52) > this.state.L;
 
-    // Hardware fast-clear full backing store at identity transform (prevents any particle streaks)
+    // Hardware fast-clear full bounded backing store at identity transform
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.auraCanvas.width, this.auraCanvas.height);
     ctx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
+
+    // Clamp max particle travel inside the bounded aura canvas so particles fade cleanly before any edge
+    const maxEdgeR = Math.min(this._auraW, this._auraH) * 0.47;
+    const maxTravel = Math.max(0, maxEdgeR - gr * 0.96);
+    if (maxTravel < 12) return;
 
     // 1. Corona rim embers orbiting right outside the 3D globe ring
     for (let i = 0; i < CORONA_PARTICLES.length; i++) {
       const c = CORONA_PARTICLES[i];
       const ang = c.angle0 + this.phase * c.speed;
-      const rr = gr * c.radiusOffset + Math.sin(this.phase * c.pulseRate + c.pulsePhase) * 4;
+      const rr = Math.min(maxEdgeR - 8, gr * c.radiusOffset + Math.sin(this.phase * c.pulseRate + c.pulsePhase) * 3.5);
       const px = cx + Math.cos(ang) * rr;
       const py = cy + Math.sin(ang) * rr;
-      const alpha = 0.34 + 0.46 * (0.5 + 0.5 * Math.sin(this.phase * c.pulseRate + c.pulsePhase));
+      const alpha = 0.36 + 0.44 * (0.5 + 0.5 * Math.sin(this.phase * c.pulseRate + c.pulsePhase));
       const sz = c.size;
       ctx.globalAlpha = alpha;
       ctx.drawImage(AURA_ORBS[c.tone], px - sz / 2, py - sz / 2, sz, sz);
@@ -735,12 +759,12 @@ export class RupiahGlobe {
       }
 
       const easeOut = 1 - Math.pow(1 - p.life, 1.55);
-      const dist = gr * 0.96 + easeOut * gr * p.distFactor;
+      const targetTravel = Math.min(maxTravel - p.size * 0.6, gr * p.distFactor);
+      const dist = gr * 0.96 + easeOut * Math.max(18, targetTravel);
+      if (dist + p.size * 0.5 > maxEdgeR) continue;
       const ang = p.angle + p.swirl * p.life;
       const px = cx + Math.cos(ang) * dist;
       const py = cy + Math.sin(ang) * dist;
-
-      if (px < -20 || px > this._auraW + 20 || py < -20 || py > this._auraH + 20) continue;
 
       const fade = Math.sin(p.life * Math.PI);
       const alpha = fade * Math.sqrt(fade) * p.baseAlpha;
@@ -834,7 +858,7 @@ export class RupiahGlobe {
       Math.hypot(this.velLon, this.velLat) > 0.02 ||
       Math.abs(this.targetZoom - this.zoom) > 0.005;
 
-    const minInterval = active ? ACTIVE_FRAME_MS : IDLE_FRAME_MS;
+    const minInterval = active ? ACTIVE_FRAME_MS : (this._slowDevice ? 66 : IDLE_FRAME_MS);
     if (ts - this._lastDrawTs < minInterval) {
       this.rafId = requestAnimationFrame((t) => this._loop(t));
       return;
@@ -872,8 +896,11 @@ export class RupiahGlobe {
       }
     }
 
+    const t0 = performance.now();
     this.renderFrame();
-    if (!active || (this._auraSkip = !this._auraSkip)) {
+    if (performance.now() - t0 > 14) this._slowDevice = true;
+    // Pause aura redraw during active drag so globe rotation gets 100% frame budget
+    if (!this.isDragging && (!active || (this._auraSkip = !this._auraSkip))) {
       this._renderAura(active ? dt * 2 : dt);
     }
     this.rafId = requestAnimationFrame((t) => this._loop(t));
@@ -927,57 +954,160 @@ export class RupiahGlobe {
     }
     ctx.stroke();
 
-    // 3. Single-pass batched TopoJSON country fills + coastline stroke (cuts projection work in half)
+    // 3. Exact horizon-clipped TopoJSON country fills + 1 batched front-only coastline stroke
     if (this.fillBuckets) {
-      ctx.strokeStyle = 'rgba(208, 246, 255, 0.22)';
-      ctx.lineWidth = 0.55;
+      let sl = 0;
+      const segs = this._strokeSegs;
+      const ensureSegs = (need) => {
+        if (sl + need >= this._strokeSegs.length) {
+          const grown = new Float32Array(this._strokeSegs.length * 2);
+          grown.set(this._strokeSegs);
+          this._strokeSegs = grown;
+        }
+      };
+
       for (let b = 0; b < this.fillBuckets.length; b++) {
         const [fillStyle, rings] = this.fillBuckets[b];
         ctx.fillStyle = fillStyle;
         ctx.beginPath();
         let anyFilled = false;
+
         for (let r = 0; r < rings.length; r++) {
           const ring = rings[r];
-          if (ring.cx * fx + ring.cy * fy + ring.cz * fz < -0.32) continue;
+          if (ring.cx * fx + ring.cy * fy + ring.cz * fz < -0.55) continue;
+          const n = ring.count;
+          this._ensureScratch(n);
+          const pxs = this._px;
+          const pys = this._py;
+          const pzs = this._pz;
           const vecs = ring.vecs;
-          let started = false;
-          let vis = 0;
-          for (let k = 0; k < ring.count; k++) {
+
+          let frontCount = 0;
+          for (let k = 0; k < n; k++) {
             const vx = vecs[k * 3], vy = vecs[k * 3 + 1], vz = vecs[k * 3 + 2];
-            if (vx * fx + vy * fy + vz * fz >= -0.02) {
-              vis++;
-              const sx = cx + radius * (vx * rx + vy * ry);
-              const sy = cy - radius * (vx * ux + vy * uy + vz * uz);
+            const z = vx * fx + vy * fy + vz * fz;
+            pxs[k] = vx * rx + vy * ry;
+            pys[k] = vx * ux + vy * uy + vz * uz;
+            pzs[k] = z;
+            if (z >= 0) frontCount++;
+          }
+          if (frontCount === 0) continue;
+
+          if (frontCount === n) {
+            // Fast path: entire country ring lies on the front hemisphere
+            const sx0 = cx + radius * pxs[0];
+            const sy0 = cy - radius * pys[0];
+            ctx.moveTo(sx0, sy0);
+            let prevX = sx0;
+            let prevY = sy0;
+            ensureSegs(n * 4);
+            const st = this._strokeSegs;
+            for (let k = 1; k < n; k++) {
+              const sx = cx + radius * pxs[k];
+              const sy = cy - radius * pys[k];
+              ctx.lineTo(sx, sy);
+              st[sl++] = prevX; st[sl++] = prevY;
+              st[sl++] = sx; st[sl++] = sy;
+              prevX = sx; prevY = sy;
+            }
+            ctx.closePath();
+            st[sl++] = prevX; st[sl++] = prevY;
+            st[sl++] = sx0; st[sl++] = sy0;
+            anyFilled = true;
+          } else {
+            // Horizon-straddling ring: clip edges cleanly to the unit circle (no slashes or wedges)
+            let started = false;
+            const emit = (nx, ny) => {
+              const sx = cx + radius * nx;
+              const sy = cy - radius * ny;
               if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
-            } else {
-              started = false;
+            };
+            ensureSegs(n * 4 + 8);
+            const st = this._strokeSegs;
+
+            for (let i = 0; i < n; i++) {
+              const j = i + 1 < n ? i + 1 : 0;
+              const x0 = pxs[i], y0 = pys[i], z0 = pzs[i];
+              const x1 = pxs[j], y1 = pys[j], z1 = pzs[j];
+              const in0 = z0 >= 0;
+              const in1 = z1 >= 0;
+
+              if (in0 && in1) {
+                emit(x0, y0);
+                st[sl++] = cx + radius * x0; st[sl++] = cy - radius * y0;
+                st[sl++] = cx + radius * x1; st[sl++] = cy - radius * y1;
+              } else if (in0 && !in1) {
+                emit(x0, y0);
+                const t = z0 / (z0 - z1);
+                let hx = x0 + t * (x1 - x0);
+                let hy = y0 + t * (y1 - y0);
+                const inv = 1 / (Math.hypot(hx, hy) || 1);
+                hx *= inv; hy *= inv;
+                emit(hx, hy);
+                st[sl++] = cx + radius * x0; st[sl++] = cy - radius * y0;
+                st[sl++] = cx + radius * hx; st[sl++] = cy - radius * hy;
+              } else if (!in0 && in1) {
+                const t = z0 / (z0 - z1);
+                let hx = x0 + t * (x1 - x0);
+                let hy = y0 + t * (y1 - y0);
+                const inv = 1 / (Math.hypot(hx, hy) || 1);
+                hx *= inv; hy *= inv;
+                emit(hx, hy);
+                st[sl++] = cx + radius * hx; st[sl++] = cy - radius * hy;
+                st[sl++] = cx + radius * x1; st[sl++] = cy - radius * y1;
+              } else {
+                const inv0 = 1 / (Math.hypot(x0, y0) || 1);
+                const r0x = x0 * inv0, r0y = y0 * inv0;
+                const inv1 = 1 / (Math.hypot(x1, y1) || 1);
+                const r1x = x1 * inv1, r1y = y1 * inv1;
+                emit(r0x, r0y);
+                const dx = r1x - r0x, dy = r1y - r0y;
+                if (dx * dx + dy * dy > 0.35) {
+                  const mx = r0x + r1x, my = r0y + r1y;
+                  const ml = Math.hypot(mx, my);
+                  if (ml > 0.001) emit(mx / ml, my / ml);
+                }
+              }
+            }
+            if (started) {
+              ctx.closePath();
+              anyFilled = true;
             }
           }
-          if (vis > 2) {
-            ctx.closePath();
-            anyFilled = true;
-          }
         }
-        if (anyFilled) {
-          ctx.fill();
-          ctx.stroke();
-        }
+        if (anyFilled) ctx.fill();
       }
+
+      if (sl > 0) {
+        const st = this._strokeSegs;
+        ctx.strokeStyle = 'rgba(208, 246, 255, 0.22)';
+        ctx.lineWidth = 0.55;
+        ctx.beginPath();
+        for (let i = 0; i < sl; i += 4) {
+          ctx.moveTo(st[i], st[i + 1]);
+          ctx.lineTo(st[i + 2], st[i + 3]);
+        }
+        ctx.stroke();
+      }
+      // Keep reference hint unused-clean
+      void segs;
     }
 
-    // 4. Adaptive ocean particles (ultra-fast sprite drawImage stamps)
-    for (let i = 0; i < OCEAN_LIMIT; i++) {
-      const p = OCEAN_PARTICLES[i];
-      const lam = p.lon0 + this.phase * p.speed;
-      const px = p.cosPhi * Math.cos(lam);
-      const py = p.cosPhi * Math.sin(lam);
-      const pz = p.sinPhi;
-      const depth = px * fx + py * fy + pz * fz;
-      if (depth < 0.04) continue;
-      const sx = cx + radius * (px * rx + py * ry);
-      const sy = cy - radius * (px * ux + py * uy + pz * uz);
-      const sz = p.size * (0.7 + depth * 0.45);
-      ctx.drawImage(ORBS[p.tone], sx - sz / 2, sy - sz / 2, sz, sz);
+    // 4. Adaptive ocean particles (skip during active drag on slow devices)
+    if (!this.isDragging || !this._slowDevice) {
+      for (let i = 0; i < OCEAN_LIMIT; i++) {
+        const p = OCEAN_PARTICLES[i];
+        const lam = p.lon0 + this.phase * p.speed;
+        const px = p.cosPhi * Math.cos(lam);
+        const py = p.cosPhi * Math.sin(lam);
+        const pz = p.sinPhi;
+        const depth = px * fx + py * fy + pz * fz;
+        if (depth < 0.04) continue;
+        const sx = cx + radius * (px * rx + py * ry);
+        const sy = cy - radius * (px * ux + py * uy + pz * uz);
+        const sz = p.size * (0.7 + depth * 0.45);
+        ctx.drawImage(ORBS[p.tone], sx - sz / 2, sy - sz / 2, sz, sz);
+      }
     }
 
     // 5. Adaptive outer orbital halo particles inside lens rim
@@ -1007,7 +1137,7 @@ export class RupiahGlobe {
       let started = false;
       for (let i = 0; i < count; i++) {
         const vx = arr[i * 4], vy = arr[i * 4 + 1], vz = arr[i * 4 + 2], lf = arr[i * 4 + 3];
-        if (vx * fx + vy * fy + vz * fz > -0.15) {
+        if (vx * fx + vy * fy + vz * fz >= 0) {
           const rr = radius * (1 + lf * liftAmp);
           const sx = cx + rr * (vx * rx + vy * ry);
           const sy = cy - rr * (vx * ux + vy * uy + vz * uz);

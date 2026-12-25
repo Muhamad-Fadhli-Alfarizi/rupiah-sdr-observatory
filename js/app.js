@@ -23,7 +23,7 @@ import {
   oneSidedConfidencePct,
   twoSidedConfidencePct
 } from './paper-data.js';
-import { RupiahGlobe } from './globe.js?v=perf7';
+import { RupiahGlobe } from './globe.js?v=perf8';
 import {
   renderCapsuleTrajectory,
   renderConfidenceSemiGauge,
