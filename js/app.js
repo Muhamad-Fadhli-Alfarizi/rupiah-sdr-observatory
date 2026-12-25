@@ -58,21 +58,29 @@ let expandedGlobe = null;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-/* ---------- Tooltip ---------- */
+/* ---------- Tooltip (GPU translate3d, cached dimensions — zero reflow lag) ---------- */
 const tooltip = $('#globe-tooltip');
+let tipW = 190;
+let tipH = 58;
+let lastTipHtml = '';
 function showTooltip(html, x, y) {
   if (!html) {
-    tooltip.classList.remove('visible');
+    if (lastTipHtml) {
+      tooltip.classList.remove('visible');
+      lastTipHtml = '';
+    }
     return;
   }
-  tooltip.innerHTML = html;
-  tooltip.classList.add('visible');
-  const tw = tooltip.offsetWidth || 180;
-  const th = tooltip.offsetHeight || 56;
-  const lx = Math.min(window.innerWidth - tw - 12, Math.max(12, x + 14));
-  const ly = Math.min(window.innerHeight - th - 12, Math.max(12, y - th / 2));
-  tooltip.style.left = `${lx}px`;
-  tooltip.style.top = `${ly}px`;
+  if (html !== lastTipHtml) {
+    tooltip.innerHTML = html;
+    lastTipHtml = html;
+    tooltip.classList.add('visible');
+    tipW = tooltip.offsetWidth || 190;
+    tipH = tooltip.offsetHeight || 58;
+  }
+  const lx = Math.min(window.innerWidth - tipW - 12, Math.max(12, x + 14));
+  const ly = Math.min(window.innerHeight - tipH - 12, Math.max(12, y - tipH / 2));
+  tooltip.style.transform = `translate3d(${lx}px, ${ly}px, 0)`;
 }
 
 function handleGlobeHover(currency, x, y) {
@@ -124,6 +132,7 @@ function setView(viewName) {
   } else if (viewName === 'paper') {
     renderPaperView();
   }
+  if (state.lang === 'id') applyLanguage('id');
 }
 
 /* ---------- Popover Detail Card (Fjora "Pen 04 • Atlantic salmon" flow) ---------- */
@@ -172,6 +181,7 @@ function openPopover(code) {
   updatePopover();
   $('#detail-popover').classList.add('open');
   $('#idr-alert-pill').setAttribute('aria-expanded', 'true');
+  if (state.lang === 'id') applyLanguage('id');
   syncGlobes(true);
 }
 
@@ -258,6 +268,7 @@ function setYear(yr) {
   if (state.view === 'global155') renderStage2View();
   if (state.view === 'yearly') renderYearlyView();
   if (state.view === 'globe') updateExpandedSidePanel();
+  if (state.lang === 'id') applyLanguage('id');
 }
 
 function setL(val) {
@@ -274,6 +285,7 @@ function setL(val) {
   if (state.view === 'yearly') renderYearlyView();
   if (state.view === 'paper') renderPaperSimStats();
   if (state.view === 'globe') updateExpandedSidePanel();
+  if (state.lang === 'id') applyLanguage('id');
 }
 
 function setLayer(layer) {
@@ -773,34 +785,22 @@ function init() {
   renderOverviewCharts();
   renderPaperView();
 
-  // Bilingual ID / EN switcher (text only)
+  // Bilingual ID / EN switcher (lightweight direct calls, NO MutationObserver lag)
   const syncLang = () => applyLanguage(state.lang);
   $$('[data-lang-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.lang = btn.dataset.langBtn;
+      updateTopbarAndAlerts();
+      renderOverviewCharts();
+      if (state.popoverOpen) updatePopover();
+      if (state.view === 'timeline') renderStage1View();
+      if (state.view === 'global155') renderStage2View();
+      if (state.view === 'yearly') renderYearlyView();
+      if (state.view === 'paper') renderPaperView();
       syncLang();
     });
   });
-  // Keep dynamic updates (popover, year scrubber, L toggle, tabs) in active language
-  const langMo = new MutationObserver(() => {
-    if (state.lang === 'id') {
-      langMo.disconnect();
-      applyLanguage('id');
-      langMo.observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
-  });
   syncLang();
-  if (state.lang === 'id') {
-    langMo.observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
-  $$('[data-lang-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      langMo.disconnect();
-      if (state.lang === 'id') {
-        langMo.observe(document.body, { childList: true, subtree: true, characterData: true });
-      }
-    });
-  });
 }
 
 document.addEventListener('DOMContentLoaded', init);

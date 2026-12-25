@@ -110,7 +110,7 @@ export function renderRadialMix(svgContainer, legendContainer, mode = 'sdr', yea
       'stroke-linecap': 'round',
       'stroke-dasharray': `${valLen} ${circ}`,
       transform: `rotate(130 ${cx} ${cy})`,
-      style: 'transition: stroke-dasharray 0.55s cubic-bezier(0.22,1,0.36,1); filter: drop-shadow(0 0 4px rgba(107,224,255,0.28));'
+      style: 'transition: stroke-dasharray 0.4s cubic-bezier(0.22,1,0.36,1);'
     });
     svg.appendChild(arc);
   });
@@ -323,7 +323,7 @@ export function renderCapsuleTrajectory(container, mode, state, onSelect) {
       height: barH,
       rx: barW / 2,
       fill: b.active ? (b.crit ? 'url(#capCrit)' : 'url(#capCyan)') : 'url(#capDim)',
-      style: `cursor:pointer; transition: all 0.25s; ${b.active ? (b.crit ? 'filter:drop-shadow(0 0 8px rgba(255,116,102,0.55));' : 'filter:drop-shadow(0 0 8px rgba(107,224,255,0.58));') : ''}`
+      style: 'cursor:pointer; transition: opacity 0.2s;'
     });
     rect.addEventListener('click', () => onSelect?.(mode, b.key));
     svg.appendChild(rect);
@@ -357,8 +357,7 @@ export function renderCapsuleTrajectory(container, mode, state, onSelect) {
         width: tw,
         height: 17,
         rx: 8.5,
-        fill: activeTipInfo.crit ? '#FF8B80' : '#9BEEFF',
-        style: 'filter:drop-shadow(0 4px 10px rgba(0,0,0,0.45));'
+        fill: activeTipInfo.crit ? '#FF8B80' : '#9BEEFF'
       })
     );
     svg.appendChild(
@@ -458,7 +457,7 @@ export function renderConfidenceSemiGauge(container, L = 2) {
       'stroke-width': 7,
       'stroke-linecap': 'round',
       'stroke-dasharray': `${valLen} ${semi}`,
-      style: 'filter:drop-shadow(0 0 6px rgba(107,224,255,0.45)); transition: stroke-dasharray 0.45s cubic-bezier(0.22,1,0.36,1);'
+      style: 'transition: stroke-dasharray 0.4s cubic-bezier(0.22,1,0.36,1);'
     })
   );
   svg.appendChild(

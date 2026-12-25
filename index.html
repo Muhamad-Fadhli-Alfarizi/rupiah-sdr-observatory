@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rupiah. — 155-Currency SDR Control Chart Observatory (SNSA V 2026)</title>
+  <title>Rupiah Performance — 155 Global Currencies X̄ Control Chart (SNSA V 2026)</title>
   <meta name="description" content="Interactive spatial telemetry dashboard visualizing the SNSA V (2026) / BIAStatistics Vol. 6 No. 2 paper: Analisis Performa Rupiah Terhadap Mata Uang Global Menggunakan X̄ Control Chart." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,11 +11,34 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Lightweight static oceanic wave/caustic backdrop for glass depth (zero JS cost) -->
+  <svg class="ocean-backdrop" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="oceanPool1" cx="34%" cy="38%" r="48%">
+        <stop offset="0%" stop-color="#35bce6" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#051624" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="oceanPool2" cx="82%" cy="18%" r="42%">
+        <stop offset="0%" stop-color="#2290ba" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="#051624" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#oceanPool1)" />
+    <rect width="1440" height="900" fill="url(#oceanPool2)" />
+    <g fill="none" stroke="#8be4ff" stroke-opacity="0.09" stroke-width="1">
+      <circle cx="460" cy="340" r="240" />
+      <circle cx="460" cy="340" r="340" stroke-dasharray="6 14" />
+      <circle cx="460" cy="340" r="460" />
+      <path d="M-40 620 C 260 540, 560 720, 880 620 S 1320 500, 1500 580" />
+      <path d="M-40 700 C 280 630, 620 790, 960 690 S 1340 590, 1500 660" />
+      <path d="M-40 160 C 320 90, 680 240, 1020 140 S 1360 70, 1500 130" />
+    </g>
+  </svg>
   <div class="app-shell">
     <!-- ==================== TOP HEADER BAR ==================== -->
     <header class="topbar">
       <div class="topbar-left">
-        <a href="#overview" class="brand" id="brand-home" aria-label="Rupiah SDR Observatory Home">
+        <a href="#overview" class="brand" id="brand-home" aria-label="Rupiah Performance Home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9" />
@@ -23,7 +46,7 @@
               <path d="M12 3a13.5 13.5 0 0 0 0 18M12 3a13.5 13.5 0 0 1 0 18" />
             </svg>
           </span>
-          <span class="brand-wordmark">Rupiah<span>.</span></span>
+          <span class="brand-wordmark">Rupiah <span>Performance</span></span>
         </a>
 
         <div class="search-wrap" role="search">
@@ -569,10 +592,6 @@
           </div>
         </section>
 
-        <footer class="footnote-bar">
-          <span>Exact paper data: Table 1 (9 pinned rows), Table 2 (Top 10 Z-scores), SDR weights &amp; macro facts. Intermediate points &amp; remaining 145 FX reconstructed transparently from Figs. 1–6.</span>
-          <span class="mono">Built by Muhamad Fadhli Alfarizi · Unpad Statistics</span>
-        </footer>
       </main>
     </div>
   </div>
