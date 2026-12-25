@@ -294,7 +294,6 @@ export class RupiahGlobe {
     this._auraCy = 0;
     this._auraBaseGlobeR = 0;
     this._auraGlobeR = 0;
-    this._prevAuraBox = null;
     this._auraSkip = false;
     this._scrollPauseUntil = 0;
     this._lastScaleWritten = -1;
@@ -670,7 +669,6 @@ export class RupiahGlobe {
     this._auraDpr = Math.min(window.devicePixelRatio || 1, AURA_DPR_CAP);
     this.auraCanvas.width = Math.round(w * this._auraDpr);
     this.auraCanvas.height = Math.round(h * this._auraDpr);
-    this._prevAuraBox = null;
     this._auraStaticDrawn = false;
   }
 
@@ -690,9 +688,9 @@ export class RupiahGlobe {
 
   _clearAuraCanvas() {
     if (!this.auraCtx || !this._auraW || !this._auraH) return;
+    this.auraCtx.setTransform(1, 0, 0, 1, 0, 0);
+    this.auraCtx.clearRect(0, 0, this.auraCanvas.width, this.auraCanvas.height);
     this.auraCtx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
-    this.auraCtx.clearRect(0, 0, this._auraW, this._auraH);
-    this._prevAuraBox = null;
   }
 
   _renderAura(dt) {
@@ -706,24 +704,10 @@ export class RupiahGlobe {
     const gr = this._auraGlobeR;
     const idrBreach = (CURRENCY_BY_CODE.IDR?.yearly[this.state.year] ?? 2.52) > this.state.L;
 
+    // Hardware fast-clear full backing store at identity transform (prevents any particle streaks)
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.auraCanvas.width, this.auraCanvas.height);
     ctx.setTransform(this._auraDpr, 0, 0, this._auraDpr, 0, 0);
-
-    // Dirty-rect clearing: clear only the union of previous and current aura bounds
-    const maxR = gr * 2.15 + 24;
-    const bx = Math.max(0, Math.floor(cx - maxR));
-    const by = Math.max(0, Math.floor(cy - maxR));
-    const bx2 = Math.min(this._auraW, Math.ceil(cx + maxR));
-    const by2 = Math.min(this._auraH, Math.ceil(cy + maxR));
-    if (this._prevAuraBox) {
-      const ux = Math.min(this._prevAuraBox.x, bx);
-      const uy = Math.min(this._prevAuraBox.y, by);
-      const ux2 = Math.max(this._prevAuraBox.x2, bx2);
-      const uy2 = Math.max(this._prevAuraBox.y2, by2);
-      ctx.clearRect(ux, uy, Math.max(0, ux2 - ux), Math.max(0, uy2 - uy));
-    } else {
-      ctx.clearRect(0, 0, this._auraW, this._auraH);
-    }
-    this._prevAuraBox = { x: bx, y: by, x2: bx2, y2: by2 };
 
     // 1. Corona rim embers orbiting right outside the 3D globe ring
     for (let i = 0; i < CORONA_PARTICLES.length; i++) {
@@ -913,8 +897,9 @@ export class RupiahGlobe {
     const rx = -sl0, ry = cl0;
     const ux = -sp0 * cl0, uy = -sp0 * sl0, uz = cp0;
 
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
 
     // 1. Cached ocean sphere
     ctx.drawImage(this._oceanCache, 0, 0, w, h);
